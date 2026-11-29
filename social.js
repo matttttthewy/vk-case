@@ -58,7 +58,7 @@ function comments() {
 
 function friends() {
   const list=data.friendIds, entries=friendDirectory.filter(p=>list.includes(p.id));
-  fullPage('friends','Друзья','<div class="friendList">'+entries.map(p=>friendRow(p,false)).join('')+'</div><h4>Добавить друга из контактов</h4><p class="quiet">В концепте здесь можно добавить друзей из ВКонтакте. Для пробы доступны демо-контакты.</p><input id="findFriend" type="search" aria-label="Поиск по контактам" placeholder="Имя или ник"><div id="peopleResults"></div>');
+  fullPage('friends','Друзья','<div class="friendList">'+entries.map(p=>friendRow(p,false)).join('')+'</div><h4>Добавить друга из контактов</h4><input id="findFriend" type="search" aria-label="Поиск по контактам" placeholder="Имя или ник"><div id="peopleResults"></div>');
   const results=$('peopleResults'),input=$('findFriend');
   const friendList=$('overlay').querySelector('.friendList');
   function update(){const query=input.value.trim().toLocaleLowerCase();results.innerHTML=friendDirectory.filter(p=>!list.includes(p.id)&&(p.name+' '+p.id).toLocaleLowerCase().includes(query)).map(p=>friendRow(p,true)).join('')||'<p class="quiet">Совпадений нет</p>';}
