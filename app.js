@@ -44,14 +44,16 @@ function blank(){return {like:{},save:{},comments:{},votes:{},rewards:{}}}
 let data=blank();data.friendIds=[...starterFriendIds];try{
  const stored=localStorage.getItem('kinolenta-v1');
  if(stored)Object.assign(data,JSON.parse(stored));
- else {data.save={opp:true,lefty:true,frank:true,wick:true};data.like={silk:true,wed:true,money:true};localStorage.setItem('kinolenta-v1',JSON.stringify(data))}
+ else {data.like={silk:true,wed:true,money:true};localStorage.setItem('kinolenta-v1',JSON.stringify(data))}
 }catch{}
 // Old versions saved both items together. Keep those existing reels on upgrade.
 data.reelSave ??= {...data.save};
+data.viewerFilmSaves ??= Object.fromEntries(Object.keys(data.rewards)
+ .filter(key=>key.startsWith('save:')&&data.save[key.slice(5)]).map(key=>[key.slice(5),true]));
 data.previewPreferences ??= {};
 let mode='Для вас',pos=0,paused=false,opened='',auto=false,noticeTimer;
 const current=()=>films[feeds[mode][pos]];
-const persist=()=>{if(!auto)try{localStorage.setItem('kinolenta-v1',JSON.stringify(data))}catch{}};
+const persist=()=>{if(auto)return true;try{localStorage.setItem('kinolenta-v1',JSON.stringify(data));return true}catch{return false}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reels=$('reels');
 let muted=false, frame, dragged=false, feedMode='', requestId=0, scrubbed=null;
@@ -59,7 +61,7 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const soundIcon=on=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/>'+(on?'<path d="M15 8q5 4 0 8m3-11q7 7 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')+'</svg>';
 function note(s){$('notice').classList.toggle('savedToast',s.startsWith('Сохранено:'));clearTimeout(noticeTimer);$('notice').textContent=s;noticeTimer=setTimeout(()=>$('notice').replaceChildren(),2600)}
 function nav() {
- const route = opened === 'filmcard' ? cardOrigin : ['contextcard','referencecollection','person','article','filters'].includes(opened)?contextOrigin:opened;
+ const route = opened === 'filmcard' ? cardOrigin : opened==='contextcard'?referenceCardOrigin : ['referencecollection','person','article','filters'].includes(opened)?contextOrigin:opened;
  const page = route in sectionNames ? route : profilePages.includes(route) || ['save','like'].includes(route) || folderKey ? 'profile' : 'feed';
  for (const key of ['home','feed','tickets','profile','search']) {
   const button = $(key + 'Nav');
@@ -131,6 +133,7 @@ function move(n,smooth=true){
 function setMode(m){if(m==='Для вас')updateRecommendations();folderKey='';lastFeed=m;mode=m;move(0,false)}
 function setFilmSaved(filmId, saved) {
  data.save[filmId]=saved;
+ data.viewerFilmSaves[filmId]=saved;
  if(saved)creditSave(filmId);
 }
 function toggle(k){
@@ -273,8 +276,8 @@ reels.addEventListener('input',e=>{
 });
 $('overlay').onclick=e=>{
  const b=e.target.closest('button');if(!b){if(e.target===$('overlay'))closeSheet();return}
- if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(['contextcard','referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
- else if(b.dataset.filmpage)openFilmCard(films.findIndex(f=>f.id===b.dataset.id),opened==='allfilms'||opened==='search'?b.dataset.filmpage:'profile');
+ if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(opened==='contextcard')returnFromReference();else if(['referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(['chatfilms','chatcard'].includes(opened))messageFriend(activeChatId);else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
+ else if(b.dataset.filmpage)openFilmCard(films.findIndex(f=>f.id===b.dataset.id),['allfilms','search','home','referencecollection'].includes(opened)?b.dataset.filmpage:'profile');
  else if(b.dataset.allfilms)allFilms(b.dataset.allfilms);
  else if(b.dataset.folder)folder(b.dataset.folder);
  else if(b.hasAttribute('data-folders'))fullPage('folders','Папки','<div class="folderTiles">'+folderTiles()+'</div>');
@@ -313,10 +316,10 @@ function finishDrag(e){
  reels.classList.remove('dragging');reels.scrollTo({top:target*reels.clientHeight,behavior:reduced()?'instant':'smooth'});setTimeout(()=>dragged=false,0)
 }
 window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);
-$('overlay').addEventListener('click',e=>{const b=e.target.closest('[data-unsave]');if(b){delete data.save[b.dataset.unsave];persist();render();profile()}});
+$('overlay').addEventListener('click',e=>{const b=e.target.closest('[data-unsave]');if(b){setFilmSaved(b.dataset.unsave,false);persist();render();profile()}});
 for(const [button,dialog] of [['openBrief','brief'],['about','info']]){
  $(button).onclick=()=>{$(dialog).showModal();playState()};
  $(dialog).addEventListener('close',playState);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='rankrules')rankPage();else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='contextcard')returnFromReference();else if(opened==='rankrules')rankPage();else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(['chatfilms','chatcard'].includes(opened))messageFriend(activeChatId);else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
 updateBattery();updateClock();setInterval(updateClock,30000);installVolumeDock();installOnboarding();installReferenceActions();updateRecommendations();render();if(location.hash)selectFilm(location.hash.slice(1));

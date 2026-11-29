@@ -19,7 +19,7 @@ const hintSteps = {
     ['Для вас', 'Это лента коротких трейлеров с рекомендациями по вкусу. Свайпни вверх, чтобы увидеть следующий ролик.', '#tabs [data-mode="Для вас"]'],
     ['Звук под твоим контролем', 'Ролик начинается со звуком. Динамик выключает звук, а ползунок меняет громкость.', '@ [data-sound]'],
     ['Перемотка и повтор', 'Перемотай ролик до нужного фрагмента. В конце можно посмотреть его снова или открыть карточку фильма.', '@ [data-seek]'],
-    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Из карточки сохраняется только фильм. Лайк добавляет ролик в «Понравившиеся превью» и помогает находить похожие.', '@ [data-act="save"]'],
+    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Из карточки сохраняется только фильм. Лайк добавляет ролик в «Понравившиеся превью» и помогает находить похожие.', '@ [data-act="save"]', 'Сохранить превью'],
     ['Обсуди трейлер', 'Поделись впечатлением о фильме или обсуди любимый кадр с друзьями и другими зрителями.', '@ [data-act="comments"]', 'Открыть комментарии'],
     ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc] b'],
     ['Карточка фильма', 'Нажми на название. В карточке можно посмотреть трейлер целиком, прочитать сюжет, узнать, кто в ролях, и добавить фильм в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
@@ -37,10 +37,10 @@ const hintSteps = {
     ['Вернись к трейлеру', 'После обсуждения можно вернуться к ролику и открыть карточку фильма.', '.talkSheet [data-close]', 'К трейлеру']
   ],
   tickets: [
-    ['Билеты в кино', 'Этот раздел сохраняет привычную афишу, график премьер, трейлеры и новости.', '#ticketsNav'],
+    ['Билеты в кино', 'Этот раздел сохраняет привычную афишу, график премьер, трейлеры и новости.', null],
     ['Загляни в поиск', 'Посмотри, где по-прежнему можно найти фильм, актёра или кинотеатр.', '#searchNav', 'Открыть поиск']
   ],
-  search: [['Поиск', 'Поиск сохраняет привычный сценарий. Здесь можно найти фильм, актёра или кинотеатр и отфильтровать результаты.', '#searchNav']],
+  search: [['Поиск', 'Поиск сохраняет привычный сценарий. Здесь можно найти фильм, актёра или кинотеатр и отфильтровать результаты.', null]],
   profile: [
     ['Твой прогресс', 'В «Моём» можно посмотреть уровень и баллы. Здесь же по-прежнему есть «Буду смотреть», загрузки, покупки и папки.', null],
     ['Мой уровень', 'На экране видно, сколько баллов уже есть и сколько осталось до следующего уровня.', '[data-rank]', 'Посмотреть уровень'],
@@ -60,7 +60,20 @@ const hintSteps = {
   collection: [['Лента из папки', 'Здесь можно пролистать отмеченные ролики, открыть карточку фильма или вернуться к папке.', '[data-folderback]']],
   friends: [
     ['Добавить друга из контактов', 'Найди знакомого по имени или нику. Значок сообщения справа от имени открывает переписку о кино.', '#findFriend'],
+    ['Напиши другу', 'Открой переписку значком справа от имени.', '.friendList [data-message]', 'Открыть переписку'],
     ['Вернись в «Моё»', 'Из списка друзей можно вернуться в личный раздел.', '.sheet [data-close]', 'В «Моё»']
+  ],
+  messages: [
+    ['Напиши о фильме', 'Здесь можно отправить сообщение или поделиться находкой.', '.chatComposer input'],
+    ['Прикрепи фото', 'Нажми «Фото», чтобы выбрать снимок и увидеть его перед отправкой.', '#chatPhotoButton'],
+    ['Поделись фильмом', 'Отправь карточку, чтобы друг сразу увидел название и мог открыть фильм.', '#openChatFilms', 'Выбрать фильм'],
+    ['Карточка готова', 'Можно добавить комментарий и отправить карточку кнопкой справа.', '#chatSend'],
+    ['Назад к друзьям', 'Переписку можно открыть снова из списка друзей.', '.chatRoom [data-close]', 'В «Друзья»']
+  ],
+  chatfilms: [
+    ['Найди фильм', 'Начни вводить название или выбери фильм ниже.', '#chatFilmSearch'],
+    ['Полный каталог', 'Если фильма нет в списке, можно прикрепить его карточку по ссылке с Кинопоиска.', '.chatExternalPicker summary'],
+    ['Добавь карточку', 'Выбери фильм, чтобы прикрепить карточку к сообщению.', '#chatFilmResults [data-pick-film]', 'Прикрепить фильм']
   ],
   rank: [
     ['Твой прогресс', 'Открой правила, чтобы узнать, какие действия помогают расти.', '[data-rankrules]', 'Как получить баллы?'],
@@ -74,14 +87,14 @@ const hintSteps = {
   finish: [['Теперь можно самостоятельно', 'Нажми на крестик в углу этой подсказки и попробуй прототип в своём порядке. Подсказки можно вернуть в любой момент.', '#closeHints']]
 };
 
-const guidePages = ['home','feed','comments','filmcard','profile','folder','likedFolder','friends','rank','rankrules','tickets','search'];
+const guidePages = ['home','feed','comments','filmcard','profile','folder','likedFolder','friends','messages','chatfilms','rank','rankrules','tickets','search'];
 
 function guideComplete() {
   return guidePages.every(page => (hintProgress.get(page) || 0) >= hintSteps[page].length);
 }
 
 function advanceHint() {
-  hintHistory.push({page:hintRoute, step:hintStep, progress:[...hintProgress], mode, pos, folderKey, openedFolder, rankOrigin});
+  hintHistory.push({page:hintRoute, step:hintStep, progress:[...hintProgress], mode, pos, folderKey, openedFolder, rankOrigin, chat:activeChatId});
   hintProgress.set(hintRoute, hintStep + 1);
 }
 
@@ -106,6 +119,8 @@ function previousHint() {
     comments,
     filmcard:() => openFilmCard(feeds[mode][pos]),
     friends,
+    messages:() => messageFriend(step.chat),
+    chatfilms:() => openChatFilmPicker(step.chat),
     rank:() => rankPage(step.rankOrigin),
     rankrules:() => { rankOrigin = step.rankOrigin; rankRulesPage(); },
     collection:closeSheet
@@ -207,7 +222,7 @@ function closeHintPath(box, phone) {
 }
 
 function sideGuidePath(target, box, phone) {
-  const right=target.matches('#searchNav, .talkSheet [data-close], [data-desc] b, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
+  const right=target.matches('#searchNav, .talkSheet [data-close], #openChatFilms, #chatSend, [data-desc] b, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
@@ -414,7 +429,8 @@ function installOnboarding() {
   $('solution').addEventListener('click', event => {
     if (!hintsEnabled || $('exploreHint').hidden || hintRoute === 'finish') return;
     const target = hintTarget();
-    if (!hintSteps[hintRoute]?.[hintStep]?.[3] || !(target === event.target || target?.contains(event.target))) return;
+    const pickedFilm=hintRoute==='chatfilms'&&target?.matches('[data-pick-film]')&&event.target.closest('[data-pick-film]');
+    if (!hintSteps[hintRoute]?.[hintStep]?.[3] || !(pickedFilm||target === event.target || target?.contains(event.target))) return;
     advanceHint();
     const route = hintRoute;
     requestAnimationFrame(() => {

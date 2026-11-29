@@ -501,3 +501,167 @@ body{background:#0c0c0d;color:#fff}
   }
   #solution .intro > .lead br { display: none; }
 }
+
+.mastResume { text-decoration: none; }
+.mastResume:hover { text-decoration: underline; text-underline-offset: 4px; }
+.viewport .nav button { height: 46px; }
+
+.chatRoom > .sheetBody {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+.chatIdentity {
+  flex: none;
+  justify-content: flex-start !important;
+  gap: 9px;
+  padding: 9px 0;
+  margin: 0 !important;
+  border-bottom: 1px solid #ffffff15;
+}
+.chatIdentity b, .chatIdentity small { display: block; }
+.chatIdentity small, .chatLocal { color: #a6a0a2; font-size: 11px; }
+.chatLocal { text-align: center; margin-top: 7px; }
+.chatRoom .demoMessages {
+  flex: 1 1 auto;
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 2px;
+  scrollbar-width: thin;
+}
+.demoMessages .chatDate {
+  background: none;
+  color: #999195;
+  width: auto;
+  max-width: none;
+  text-align: center;
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+#chatOutgoing { display: grid; justify-items: end; gap: 8px; }
+.chatBubble { width: fit-content; max-width: 92%; border-radius: 14px; padding: 8px 10px; }
+.chatBubble.incoming { background: #271f22; border-bottom-left-radius: 4px; margin: 0 0 8px; }
+.chatBubble.outgoing { background: #49301f; border-bottom-right-radius: 4px; }
+.demoMessages .chatBubble p { max-width: none; padding: 0; background: none; font-size: 14px; white-space: pre-wrap; }
+.chatBubble time { display: block; text-align: right; color: #e2baa2; font-size: 10px; margin-top: 3px; }
+.chatImage {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  border-radius: 9px;
+  margin-bottom: 5px;
+}
+.chatRoom #messageForm { flex: none; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 0; }
+.chatRoom #chatAttachments:empty, .chatRoom #chatError:empty, #chatExternalError:empty { display: none; }
+#chatError, #chatExternalError { color: #ffb18a; font-size: 11px; }
+.chatTools { display: flex; flex-wrap: wrap; gap: 5px; }
+.chatRoom .chatTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #211d21;
+  color: #eee5e4;
+  padding: 6px 8px;
+  font-size: 11px;
+  border-radius: 11px;
+}
+.chatTools button svg { width: 17px; height: 17px; color: #ffa26e; }
+.chatComposer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.chatComposer #chatSend { border-radius: 12px; color: #fff; padding: 0 10px; }
+#chatAttachments { display: grid; gap: 6px; }
+.chatDraftPhoto { position: relative; width: fit-content; }
+.chatDraftPhoto img { display: block; max-width: 85px; max-height: 62px; border-radius: 8px; }
+.chatRoom [data-remove-attachment] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  background: #292124;
+  color: #fff;
+}
+.chatDraftPhoto [data-remove-attachment] { position: absolute; top: 3px; right: 3px; }
+.chatFilmTile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid #ffffff16;
+  background: #241e21;
+  color: #f9f3f0;
+  text-align: left;
+}
+.chatFilmTile img, .chatFilmPlaceholder {
+  flex: none;
+  width: 34px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.chatFilmPlaceholder { display: grid; place-items: center; background: #402b28; color: #ffa579; }
+.chatFilmPlaceholder svg { width: 20px; height: 20px; }
+.chatFilmTile > span:not(.chatFilmPlaceholder) { flex: 1; min-width: 0; }
+.chatFilmTile strong, .chatFilmTile small { display: block; overflow-wrap: anywhere; }
+.chatFilmTile strong { font-size: 13px; line-height: 1.15; }
+.chatFilmTile small { margin-top: 3px; color: #bdb0ad; font-size: 10px; }
+.sentFilm { min-width: min(165px,100%); margin-bottom: 5px; }
+.chatPicker .sheetBody { padding-top: 10px; }
+.chatFilmSearch { display: block; margin-bottom: 10px; }
+.chatPicker .chatPickerHeading { margin: 13px 0 8px; }
+#chatFilmResults { display: grid; gap: 5px; }
+.chatExternalPicker {
+  padding: 8px;
+  background: #201b1f;
+  border-radius: 12px;
+}
+.chatExternalPicker summary { cursor: pointer; font-size: 13px; color: #ffc5a5; }
+.chatExternalPicker a { font-size: 13px; text-underline-offset: 3px; }
+.chatExternalPicker #chatExternalFilm { display: grid; gap: 6px; margin-top: 9px; }
+.chatExternalPicker input { font-size: 13px; }
+.chatLinkedCard { display: grid; gap: 10px; padding-block: 18px; }
+.chatLinkedCard > a { text-align: center; }
+@media (max-width: 380px) {
+  .mast .brand img { width: 105px; }
+  .mast .mastActions { gap: 8px; }
+  .mast .mastActions .about { font-size: 11px; }
+}
+
+.referencePoster { position: relative; }
+.posterSaveBadge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  color: white;
+  background: #ff5a06;
+}
+.posterSaveBadge svg { width: 15px; height: 15px; fill: currentColor; }
+.officialFilmCover {
+  padding: 18px 15px 10px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 50%,#492b23,transparent 70%);
+}
+.officialFilmCover img {
+  display: block;
+  width: min(52%,170px);
+  height: 170px;
+  margin: auto;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.officialFilmCard .cardBody { padding-top: 12px; }
+.officialCast { gap: 8px; }
+.officialCast .actorRow { min-width: 78px; }

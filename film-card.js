@@ -121,6 +121,7 @@ function openFilmCard(n,origin='feed') {
 }
 
 function returnFromFilm() {
+  if(cardOrigin==='messages'){messageFriend(activeChatId);return}
   if(cardOrigin==='profile'){profile();return}
   if(cardOrigin in sectionNames){openContext(cardOrigin);return}
   if(['save','like'].includes(cardOrigin)){allFilms(cardOrigin);return}

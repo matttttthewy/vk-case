@@ -81,25 +81,3 @@ function friendRow(person, add) {
     : `<button class="friendMessage" data-message="${id}" aria-label="Сообщение для ${name}">${icon('comments')}</button>`;
   return `<div class="friendEntry"><span class="avatar">${name[0]}</span><div><b>${name}</b><small>@${id}</small></div>${action}</div>`;
 }
-
-function messageFriend(id) {
-  const person=friendDirectory.find(friend=>friend.id===id);
-  if(!person||!data.friendIds.includes(id))return;
-  const thread=((data.directMessages??={})[id]??=[]);
-  fullPage('messages',esc(person.name),`<p class="quiet">Демонстрационная переписка. Сообщения остаются в этом браузере.</p>
-    <div class="demoMessages" aria-live="polite"></div>
-    <form id="messageForm"><input required maxlength="400" aria-label="Сообщение" placeholder="Написать о фильме"><button type="submit" aria-label="Отправить сообщение">${icon('share')}</button></form>`);
-  const form=$('messageForm'), list=$('overlay').querySelector('.demoMessages'), input=form.querySelector('input');
-  const update=()=>{list.innerHTML=thread.map(body=>`<p>${esc(body)}</p>`).join('');};
-  update();
-  form.onsubmit=event=>{
-    event.preventDefault();
-    const body=input.value.trim();
-    if(!body)return;
-    thread.push(body);
-    input.value='';
-    persist();
-    update();
-    list.lastElementChild?.scrollIntoView({block:'nearest'});
-  };
-}
