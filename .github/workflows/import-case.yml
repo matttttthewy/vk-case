@@ -25,20 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Import the site media on first run
         id: media
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ ! -d media ]; then
-            if ! gh release view vk-case-assets >/dev/null 2>&1; then
-              if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
-                echo 'Publish the vk-case-assets release with vk-case-source.zip first.'
-                exit 1
-              fi
-              echo 'Waiting for the vk-case-assets release.'
-              exit 0
-            fi
-            gh release download vk-case-assets --pattern vk-case-source.zip --output "$RUNNER_TEMP/vk-case-source.zip"
+            git fetch --depth=1 origin refs/heads/vk-case-media-transfer
+            git worktree add --detach "$RUNNER_TEMP/media-transfer" FETCH_HEAD
+            cat "$RUNNER_TEMP/media-transfer"/parts/*.part > "$RUNNER_TEMP/vk-case-source.zip"
+            printf '%s  %s\n' 'ca2a9db0cbba639f310dc387d26a1488a9d7102fab7796021071cdd4a5ac155b' "$RUNNER_TEMP/vk-case-source.zip" | sha256sum --check
             python3 - <<'PY'
           import hashlib
           import json
@@ -68,20 +61,22 @@ jobs:
           fi
           echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Configure GitHub Pages
+        id: pages
+        continue-on-error: ${{ github.event_name == 'push' }}
         if: steps.media.outputs.ready == 'true'
         uses: actions/configure-pages@v5
       - name: Prepare the case site
-        if: steps.media.outputs.ready == 'true'
+        if: steps.pages.outcome == 'success'
         run: |
           node tests/scenarios.cjs
           mkdir -p "$RUNNER_TEMP/site"
           cp -r index.html *.js *.css media .nojekyll "$RUNNER_TEMP/site/"
       - name: Upload the case site
-        if: steps.media.outputs.ready == 'true'
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
       - name: Deploy on GitHub Pages
-        if: steps.media.outputs.ready == 'true'
+        if: steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
