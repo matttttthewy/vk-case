@@ -20,7 +20,7 @@ const hintSteps = {
     ['Звук под твоим контролем', 'Ролик начинается со звуком. Динамик выключает звук, а ползунок меняет громкость.', '@ [data-sound]'],
     ['Перемотка и повтор', 'Перемотай ролик до нужного фрагмента. В конце можно посмотреть его снова или открыть карточку фильма.', '@ [data-seek]'],
     ['Обсуди трейлер', 'Поделись впечатлением о фильме или обсуди любимый кадр с друзьями и другими зрителями.', '@ [data-act="comments"]', 'Открыть комментарии'],
-    ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc]'],
+    ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc] b'],
     ['Карточка фильма', 'Нажми на название. В карточке можно посмотреть трейлер целиком, прочитать сюжет, узнать, кто в ролях, и добавить фильм в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
     ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Закладка в карточке сохраняет только фильм.', '@ [data-act="save"]'],
     ['Что смотрят друзья', 'В этой ленте видно, кто из друзей посмотрел фильм, поставил оценку или оставил комментарий.', '#tabs [data-mode="Друзья"]', 'Открыть «Друзья»'],
@@ -169,13 +169,15 @@ function positionHint(){
     return box.left<bounds.left-2||box.right>bounds.right+2||box.top<bounds.top-2||box.bottom>bounds.bottom+2;
   });
   if (!box.width||!box.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
-  highlightHintTarget(target);
-  if (['closeHints','launchApp'].includes(target.id)||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
+  highlightHintTarget(target.closest('[data-desc]')||target);
+  if (target.id==='launchApp'||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
 
   const svg=pointer.querySelector('svg');
   svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
   const isMiddleTab=target.matches('#feedNav, #ticketsNav, #profileNav');
-  const line=isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
+  const line=target.id==='closeHints'
+    ? closeHintPath(box,phone)
+    : isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
   svg.querySelector('[data-guide-line]').setAttribute('d',line);
   pointer.hidden=false;
 }
@@ -187,15 +189,22 @@ function bottomGuidePath(target, box, phone) {
   return `M${center+offset} ${tip+23} Q${center} ${tip+19} ${center} ${tip}`;
 }
 
+function closeHintPath(box, phone) {
+  const tip=box.right-phone.left+5;
+  const y=box.top+box.height*.5-phone.top;
+  const room=Math.max(10,Math.min(43,document.documentElement.clientWidth-box.right-8));
+  return `M${tip+room} ${y+19} Q${tip+19} ${y} ${tip} ${y}`;
+}
+
 function sideGuidePath(target, box, phone) {
-  const right=target.matches('#searchNav, [data-desc], [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
+  const right=target.matches('#searchNav, .talkSheet [data-close], [data-desc] b, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
   const takeoff=edge+direction*Math.max(6,Math.min(85,spare-6));
   const gap=target.matches('[data-seek]')?18:7;
   const nearTarget=(right?box.right:box.left)-phone.left+direction*gap;
-  const reach=target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
+  const reach=target.matches('[data-desc] b')?phone.width:target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
   const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
   const y=box.top+box.height*.5-phone.top;
   const rise=target.matches('#commentForm input')?28:42;
