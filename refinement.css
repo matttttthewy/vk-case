@@ -409,6 +409,18 @@ body{background:#0c0c0d;color:#fff}
   border-radius: var(--guide-radius);
   box-shadow: inset 0 0 0 2px var(--guide-color);
 }
+.viewport .nav #feedNav.hintFocus {
+  position: relative;
+  box-shadow: none;
+}
+.viewport .nav #feedNav.hintFocus::after {
+  content: '';
+  position: absolute;
+  inset: -3px -5px;
+  border: 2px solid var(--guide-color);
+  border-radius: var(--guide-radius);
+  pointer-events: none;
+}
 .viewport .nav {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   container-type: inline-size;
@@ -422,7 +434,7 @@ body{background:#0c0c0d;color:#fff}
   font-size: clamp(7px, 2.85cqi, 10px);
   text-align: center;
 }
-#solution:has(:is(#feedNav,#ticketsNav,#profileNav).hintFocus) .stage {
+#solution:has(.nav button.hintFocus:not(#homeNav)) .stage {
   padding-bottom: 34px;
 }
 .viewport .pointsStage h4.hintFocus {

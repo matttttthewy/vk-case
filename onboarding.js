@@ -223,7 +223,7 @@ function guidePath(target, box, phone) {
   if (target.matches('[data-desc] b')) return moreGuidePath(box,phone);
   if (target.matches('[data-mode="Друзья"]')) return friendsGuidePath(box,phone);
   if (target.matches('[data-folder="like"]')) return likedFolderGuidePath(box,phone);
-  if (target.matches('#feedNav, #ticketsNav, #profileNav')) return bottomGuidePath(target,box,phone);
+  if (target.matches('.nav button')) return bottomGuidePath(target,box,phone);
   return sideGuidePath(target,box,phone);
 }
 
@@ -256,7 +256,7 @@ function moreGuidePath(box, phone) {
 function bottomGuidePath(target, box, phone) {
   const center=box.left+box.width*.5-phone.left;
   const tip=phone.height+3;
-  const offset=target.id==='profileNav'?28:-28;
+  const offset=target.matches('#profileNav, #searchNav')?28:-28;
   return `M${center+offset} ${tip+29} C${center+offset*.45} ${tip+29} ${center} ${tip+14} ${center} ${tip}`;
 }
 
@@ -283,7 +283,7 @@ function closeHintPath(box, phone) {
 }
 
 function sideGuidePath(target, box, phone) {
-  const right=target.matches('#searchNav, .talkSheet [data-close], #openChatFilms, #chatSend, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends]');
+  const right=target.matches('.talkSheet [data-close], #openChatFilms, #chatSend, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends]');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
@@ -292,7 +292,7 @@ function sideGuidePath(target, box, phone) {
   if (target.matches('[data-seek]')) gap=18;
   if (target.matches('.film [data-detail]')) gap=15;
   const nearTarget=(right?box.right:box.left)-phone.left+direction*gap;
-  const reach=target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
+  const reach=target.matches('[data-card-save], #tabs [data-mode]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
   const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
   const y=box.top+box.height*.5-phone.top;
   const rise=42;
