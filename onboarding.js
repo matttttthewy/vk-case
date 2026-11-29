@@ -219,8 +219,7 @@ function positionHint() {
 function guidePath(target, box, phone) {
   if (target.id==='closeHints') return closeHintPath(box,phone);
   if (target.id==='homeNav') return homeGuidePath(target,box,phone);
-  if (target.matches('#commentForm input')) return commentGuidePath(box,phone);
-  if (target.matches('[data-desc] b')) return moreGuidePath(box,phone);
+  if (target.matches('#commentForm input, [data-desc] b')) return leftGuidePath(box,phone);
   if (target.matches('[data-mode="Друзья"]')) return friendsGuidePath(box,phone);
   if (target.matches('[data-folder="like"]')) return likedFolderGuidePath(box,phone);
   if (target.matches('.nav button')) return bottomGuidePath(target,box,phone);
@@ -238,14 +237,7 @@ function homeGuidePath(target, box, phone) {
   return `M${start} ${fromY} C${bend} ${fromY} ${tip-50} ${y} ${tip} ${y}`;
 }
 
-function commentGuidePath(box, phone) {
-  const x=box.left+box.width*.5-phone.left;
-  const y=box.bottom-phone.top+4;
-  const room=Math.max(6,Math.min(47,document.documentElement.clientWidth-phone.right-6));
-  return `M${phone.width+room} ${y+19} C${phone.width-24} ${y+19} ${x} ${y+19} ${x} ${y}`;
-}
-
-function moreGuidePath(box, phone) {
+function leftGuidePath(box, phone) {
   const x=box.left-phone.left-5;
   const y=box.top+box.height/2-phone.top;
   const start=Math.max(x-66,6-phone.left);

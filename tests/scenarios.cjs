@@ -84,9 +84,14 @@ for(const [id,title] of Object.entries(referenceTitles)){
  if(opened==='contextcard')returnFromReference();else returnFromFilm();
  assert.equal(opened,'search');
 }
-const [startX,,ctrl1,,ctrl2,,tipX]=moreGuidePath({left:820,top:700,width:25,height:16},{left:786,top:80}).match(/-?[0-9.]+/g).map(Number);
-assert(startX<ctrl1&&ctrl1<=ctrl2&&ctrl2<tipX);
-assert.equal(tipX+786,815);
+for (const selector of ['[data-desc] b','#commentForm input']) {
+ const target={matches:selectors=>selectors.split(', ').includes(selector)};
+ const box={left:820,top:700,width:selector.startsWith('#')?290:25,height:40};
+ const [startX,,ctrl1,,ctrl2,,tipX,tipY]=guidePath(target,box,{left:786,top:80}).match(/-?[0-9.]+/g).map(Number);
+ assert(startX<ctrl1&&ctrl1<=ctrl2&&ctrl2<tipX);
+ assert.equal(tipX+786,box.left-5);
+ assert.equal(tipY+80,box.top+box.height/2);
+}
 assert(chatFilmCatalog().some(entry=>entry.title==='Мастер и Маргарита'));
 
 delete data.contextSaves;
