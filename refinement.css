@@ -341,7 +341,6 @@ body{background:#0c0c0d;color:#fff}
 .launcherIcon {
   background: url(media/ios/icons.webp) var(--icon-x) var(--icon-y) / 400% 700% no-repeat;
 }
-.iosDock .launcherIcon { width: 15%; }
 .homeHero > img {
   aspect-ratio: 740 / 610;
   object-fit: cover;
