@@ -4,28 +4,31 @@ let hintRoute = '';
 let hintStep = 0;
 let stopLaunch;
 const hintProgress = new Map();
+const hintHistory = [];
+let guideScrollTimer;
 let launchVideo;
 let highlightedTarget;
 const hintSteps = {
   launcher: [['Открой Кинопоиск', 'Нажми на иконку приложения или на кнопку ниже.', '#launchApp', 'Открыть Кинопоиск']],
   home: [
-    ['Главное', 'Здесь всё привычно: витрина, подборки и возможность продолжить просмотр недавних фильмов.', '#homeNav'],
+    ['Главное', 'На Главной есть витрина, подборки и продолжение просмотра.', '#homeNav'],
+    ['Задания Кинопоиска', 'Из этого задания можно открыть свой уровень и посмотреть прогресс.', '.homeScreen .taskCard'],
     ['Загляни в «Что смотреть»', 'Новый сценарий начинается здесь. Выбирай кино по коротким трейлерам, делись впечатлениями и открывай карточки фильмов.', '#feedNav', 'Открыть «Что смотреть»']
   ],
   feed: [
     ['Для вас', 'Это лента коротких трейлеров с рекомендациями по вкусу. Свайпни вверх, чтобы увидеть следующий ролик.', '#tabs [data-mode="Для вас"]'],
     ['Звук под твоим контролем', 'Ролик начинается со звуком. Динамик выключает звук, а ползунок меняет громкость.', '@ [data-sound]'],
-    ['Перемотка и повтор', 'Ползунок работает и на паузе. В конце ролик можно повторить или открыть карточку фильма.', '@ [data-seek]'],
+    ['Перемотка и повтор', 'Перемотай ролик до нужного фрагмента. В конце можно посмотреть его снова или открыть карточку фильма.', '@ [data-seek]'],
     ['Обсуди трейлер', 'Поделись впечатлением о фильме или обсуди любимый кадр с друзьями и другими зрителями.', '@ [data-act="comments"]', 'Открыть комментарии'],
     ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc]'],
-    ['Карточка фильма', 'Нажми на название. В карточке можно почитать о фильме, посмотреть, кто в нём играет, и добавить его в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
+    ['Карточка фильма', 'Нажми на название. В карточке можно посмотреть трейлер целиком, прочитать сюжет, узнать, кто в ролях, и добавить фильм в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
     ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Закладка в карточке сохраняет только фильм.', '@ [data-act="save"]'],
     ['Что смотрят друзья', 'В этой ленте видно, кто из друзей посмотрел фильм, поставил оценку или оставил комментарий.', '#tabs [data-mode="Друзья"]', 'Открыть «Друзья»'],
     ['Что сейчас популярно', 'Здесь отдельная подборка популярных фильмов.', '#tabs [data-mode="Популярное"]', 'Открыть «Популярное»'],
     ['Открой «Моё»', 'Там можно найти отложенные фильмы, сохранённые превью и свой уровень.', '#profileNav', 'Открыть «Моё»']
   ],
   filmcard: [
-    ['Сохранить только фильм', 'Закладка в карточке добавляет фильм в «Буду смотреть». Превью можно сохранить в ленте.', '.filmCard [data-card-save]'],
+    ['Сохрани фильм в «Буду смотреть»', 'Закладка добавляет фильм в подборку «Буду смотреть». Если хочешь отложить сам ролик, сохрани его в ленте.', '.filmCard [data-card-save]'],
     ['Вернуться к ролику', 'Кнопка «Назад» вернёт туда, откуда открылась карточка.', '.filmCard [data-close]', 'Вернуться']
   ],
   comments: [
@@ -42,38 +45,78 @@ const hintSteps = {
     ['Твой прогресс', 'В «Моём» можно посмотреть уровень и баллы. Здесь же по-прежнему есть «Буду смотреть», загрузки, покупки и папки.', '#profileNav'],
     ['Мой уровень', 'На экране видно, сколько баллов уже есть и сколько осталось до следующего уровня.', '[data-rank]', 'Посмотреть уровень'],
     ['Сохранённые превью', 'Здесь ролики, которые ты сохранил в ленте. Отдельный список «Буду смотреть» хранит фильмы.', '[data-folder="save"]', 'Открыть папку'],
-    ['Понравившиеся превью', 'В эту папку попадают ролики, которым ты поставил лайк.', '[data-folder="like"]'],
-    ['Друзья', 'В «Друзьях» можно найти знакомых в демонстрационных контактах.', '[data-friends]', 'Открыть список друзей'],
-    ['Дальше — афиша', 'Две оставшиеся вкладки помогают искать фильмы и планировать поход в кино.', '#ticketsNav', 'Открыть «Билеты»']
+    ['Понравившиеся превью', 'Лайк сохраняет ролик сюда и помогает поднять похожие видео в ленте «Для вас».', '[data-folder="like"]', 'Открыть папку'],
+    ['Друзья', 'Можно добавить друзей из ВКонтакте и обсуждать с ними кино. В прототипе для этого есть демо-контакты.', '[data-friends]', 'Открыть список друзей'],
+    ['Дальше к афише', 'Две оставшиеся вкладки помогают искать фильмы и планировать поход в кино.', '#ticketsNav', 'Открыть «Билеты»']
   ],
   folder: [
-    ['Превью из твоей папки', 'Нажми на ролик, чтобы открыть его в отдельной ленте. Если папка пуста, сначала отметь ролик в «Что смотреть».', '.sheetBody [data-collection]'],
+    ['Превью из твоей папки', 'Нажми на ролик, чтобы открыть его в отдельной ленте. Если папка пуста, сохрани ролик во вкладке «Что смотреть».', '.sheetBody [data-collection]'],
+    ['Вернись к своим папкам', 'Кнопка «Назад» вернёт тебя в «Моё».', '.sheet [data-close]', 'В «Моё»']
+  ],
+  likedFolder: [
+    ['Понравившиеся ролики', 'Открой ролик, чтобы посмотреть его ещё раз. Если папка пуста, поставь лайк во вкладке «Что смотреть».', '.sheetBody [data-collection]'],
     ['Вернись к своим папкам', 'Кнопка «Назад» вернёт тебя в «Моё».', '.sheet [data-close]', 'В «Моё»']
   ],
   collection: [['Лента из папки', 'Здесь можно пролистать отмеченные ролики, открыть карточку фильма или вернуться к папке.', '[data-folderback]']],
   friends: [
-    ['Добавить друга из контактов', 'Попробуй найти знакомого по имени или нику.', '#findFriend'],
+    ['Добавить друга из контактов', 'Найди знакомого по имени или нику. Значок сообщения справа от имени открывает переписку о кино.', '#findFriend'],
     ['Вернись в «Моё»', 'Из списка друзей можно вернуться в личный раздел.', '.sheet [data-close]', 'В «Моё»']
   ],
   rank: [
-    ['Твой прогресс', 'Открой правила, чтобы узнать, какие действия помогают расти.', '[data-rankrules]', 'Как получить баллы'],
+    ['Твой прогресс', 'Открой правила, чтобы узнать, какие действия помогают расти.', '[data-rankrules]', 'Как получить баллы?'],
     ['Вернись в «Моё»', 'Дальше можно проверить папки с превью.', '.sheet [data-close]', 'В «Моё»']
   ],
   rankrules: [
     ['Как получить баллы', 'Выбирай то, что тебе ближе: сохраняй кино, смотри превью и участвуй в обсуждениях. Здесь же можно посмотреть все уровни.', '.pointsStage h4'],
     ['Вернись к прогрессу', 'На предыдущем экране снова виден твой текущий уровень.', '.sheet [data-close]', 'К моему уровню']
   ],
-  finish: [['Теперь можно самостоятельно', 'Ты прошёл обзор. Скрой подсказки и попробуй прототип в своём порядке.', '#toggleHints', 'Скрыть подсказки']]
+  resume: [['Вернись к обзору', 'Подсказки помогут пройти основные сценарии прототипа.', '#feedNav', 'Открыть «Что смотреть»']],
+  finish: [['Теперь можно самостоятельно', 'Нажми на крестик в углу этой подсказки и попробуй прототип в своём порядке. Подсказки можно вернуть в любой момент.', '#closeHints']]
 };
 
-const guidePages = ['home','feed','comments','filmcard','profile','folder','friends','rank','rankrules','tickets','search'];
+const guidePages = ['home','feed','comments','filmcard','profile','folder','likedFolder','friends','rank','rankrules','tickets','search'];
 
 function guideComplete() {
   return guidePages.every(page => (hintProgress.get(page) || 0) >= hintSteps[page].length);
 }
 
 function advanceHint() {
+  hintHistory.push({page:hintRoute, step:hintStep, progress:[...hintProgress], mode, pos, folderKey, openedFolder, rankOrigin});
   hintProgress.set(hintRoute, hintStep + 1);
+}
+
+function previousHint() {
+  const step = hintHistory.pop();
+  if (!step) return;
+  hintProgress.clear();
+  for (const [page, index] of step.progress) hintProgress.set(page, index);
+  hintProgress.set(step.page, step.step);
+  if (step.page === 'launcher') {
+    returnToLauncher(false);
+    return;
+  }
+  const restorePage = {
+    home:() => openContext('home'),
+    tickets:() => openContext('tickets'),
+    search:() => openContext('search'),
+    feed:closeSheet,
+    profile,
+    folder:() => folder(step.openedFolder),
+    likedFolder:() => folder(step.openedFolder),
+    comments,
+    filmcard:() => openFilmCard(feeds[mode][pos]),
+    friends,
+    rank:() => rankPage(step.rankOrigin),
+    rankrules:() => { rankOrigin = step.rankOrigin; rankRulesPage(); },
+    collection:closeSheet
+  };
+  if (feeds[step.mode]?.length && (mode !== step.mode || pos !== step.pos || folderKey !== step.folderKey)) {
+    folderKey=step.folderKey;
+    mode=step.mode;
+    move(step.pos,false);
+  }
+  if (currentHintPage() !== step.page) restorePage[step.page]?.();
+  showExploreHint(step.page, true);
 }
 
 function showFeedTabHint() {
@@ -82,6 +125,7 @@ function showFeedTabHint() {
 
 function currentHintPage() {
   if (!$('tourLauncher').hidden) return 'launcher';
+  if (opened === 'folder' && openedFolder === 'like') return 'likedFolder';
   return opened || (folderKey ? 'collection' : 'feed');
 }
 
@@ -106,41 +150,58 @@ function hintTarget() {
     : document.querySelector(selector);
 }
 
-function positionHint(){
- const pointer=$('guidePointer'),target=hintTarget();
- if(!hintsEnabled||$('exploreHint').hidden||!target){highlightHintTarget(null);pointer.hidden=true;return;}
- const p=$('phone').getBoundingClientRect(),t=target.getBoundingClientRect();
- const sheet=target.closest('.sheetBody, .sheet'), clip=sheet?.getBoundingClientRect();
- if(t.width===0||t.height===0||(clip&&(t.bottom<=clip.top||t.top>=clip.bottom))){highlightHintTarget(null);pointer.hidden=true;return;}
- highlightHintTarget(target);
- const nav=target.closest('.nav'), launcher=target.id==='launchApp';
- let x,y,sx,sy,cx,cy;
- const hint=$('exploreHint').getBoundingClientRect();
- const sideGuide=nav&&target.id==='homeNav'&&hint.right<p.left-38;
- if(target.id==='toggleHints'){
-  x=t.left+t.width/2-p.left;y=t.bottom-p.top+5;
-  sx=hint.left-p.left-10;sy=hint.top-p.top+45;cx=sx-55;cy=y+14;
- }
- else if(target.matches('[data-mode="Популярное"]')){
-  x=t.right-p.left+7;y=t.top+t.height/2-p.top;
-  sx=p.width+15;sy=y+68;cx=p.width+31;cy=y+6;
- }
- else if(sideGuide){
-  // Lead from the callout toward the lower left tab without covering the posters.
-  x=t.left-p.left-5;y=t.top+t.height*.53-p.top;
-  sx=hint.right+8-p.left;sy=Math.min(hint.bottom-28,t.top-25)-p.top;
-  cx=x-Math.min(95,(x-sx)*.34);cy=sy;
- }
- else if(nav){x=t.left+t.width/2-p.left;y=t.top-p.top-10;sx=x+65;sy=y-100;cx=x-28;cy=y-100;}
- else if(launcher){x=t.right-p.left+12;y=t.top-p.top+t.height/2;sx=x+10;sy=y+90;cx=x+48;cy=y+45;}
- else if(t.left-p.left>p.width*.56){x=t.left-p.left-10;y=t.top+t.height/2-p.top;sx=Math.max(24,x-100);sy=y-65;cx=x-70;cy=y+25;}
- else {x=Math.min(p.width-28,t.left+t.width*.55-p.left);y=t.top-p.top-10;sx=Math.min(p.width-20,x+80);sy=y-65;cx=x-15;cy=y-65;}
- if(y<70&&target.id!=='toggleHints'&&!target.matches('[data-mode="Популярное"]')){y=t.bottom-p.top+10;sx=Math.min(p.width-22,x+80);sy=y+70;cx=x-20;cy=y+60;}
- const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
- pointer.style.cssText='inset:0;width:100%;height:100%;transform:none;';
- const svg=pointer.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${p.width} ${p.height}`);
- svg.querySelector('path').setAttribute('d',`M${sx} ${sy} Q${cx} ${cy} ${x} ${y} M${x-ux*12-uy*6} ${y-uy*12+ux*6} L${x} ${y} L${x-ux*12+uy*6} ${y-uy*12-ux*6}`);pointer.hidden=false;
+function guideClips(target) {
+  const clips = [];
+  for (let parent=target.parentElement;parent&&parent!==$('viewport');parent=parent.parentElement) {
+    if (parent.matches('.sheetBody, .sheet, .profileFolders, .discussionList, .reels')) clips.push(parent);
+  }
+  return clips;
 }
+
+function positionHint(){
+  const pointer=$('guidePointer'), target=hintTarget();
+  const hide=() => { highlightHintTarget(null); pointer.hidden=true; };
+  if (!hintsEnabled||$('exploreHint').hidden||!target) return hide();
+  const phone=$('phone').getBoundingClientRect(), box=target.getBoundingClientRect();
+  const clips=target.id==='closeHints'?[]:guideClips(target);
+  const clipped=clips.some(clip=>{
+    const bounds=clip.getBoundingClientRect();
+    return box.left<bounds.left-2||box.right>bounds.right+2||box.top<bounds.top-2||box.bottom>bounds.bottom+2;
+  });
+  if (!box.width||!box.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
+  highlightHintTarget(target);
+  if (target.id==='closeHints'||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
+
+  const right=target.matches('#searchNav, #profileNav, #ticketsNav, [data-desc], [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
+  const direction=right?1:-1;
+  const edge=right?phone.width:0;
+  const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
+  const takeoff=edge+direction*Math.max(6,Math.min(85,spare-6));
+  const nearTarget=(right?box.right:box.left)-phone.left+direction*7;
+  const reach=Math.min(55,Math.max(12,phone.width*.15));
+  const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
+  const y=box.top+box.height*.5-phone.top;
+  const rise=target.matches('#profileNav')?-39:target.matches('#commentForm input')?28:42;
+  const bend=(takeoff+edge)/2;
+  const approach=edge+direction*12;
+  const arrow=direction*10;
+
+  const svg=pointer.querySelector('svg');
+  svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
+  svg.querySelector('path').setAttribute('d',
+    `M${takeoff} ${y+rise} C${bend} ${y+rise*.85} ${approach} ${y} ${tip} ${y}
+     M${tip+arrow} ${y-6} L${tip} ${y} L${tip+arrow} ${y+6}`);
+  pointer.hidden=false;
+}
+
+function onGuideScroll(event) {
+  const target=hintTarget();
+  if (!target||!(event.target instanceof Element)||!guideClips(target).includes(event.target)) return;
+  $('guidePointer').hidden=true;
+  clearTimeout(guideScrollTimer);
+  guideScrollTimer=setTimeout(()=>{guideScrollTimer=undefined;positionHint();},110);
+}
+
 function showExploreHint(page, force = false) {
   if (!hintsEnabled || $('appSplash') || $('solution').hidden || (!$('tourLauncher').hidden && page !== 'launcher')) return;
   const steps = hintSteps[page];
@@ -156,10 +217,12 @@ function showExploreHint(page, force = false) {
   hint.querySelector('p').textContent = body;
   $('nextHint').textContent = hintStep === steps.length - 1 ? 'Понятно' : 'Дальше';
   hint.hidden = false;
+  $('toggleHints').hidden = true;
   const target = hintTarget();
   const tryHint = $('tryHint');
   tryHint.hidden = !action || !target || (page !== 'finish' && target.getAttribute('aria-pressed') === 'true');
-  $('nextHint').hidden = !tryHint.hidden;
+  $('nextHint').hidden = page === 'finish' || !tryHint.hidden;
+  $('prevHint').hidden = !hintHistory.length;
   tryHint.textContent = action || '';
   const rail = target?.closest('.profileFolders');
   if (rail) {
@@ -183,7 +246,6 @@ function setLauncherVisible(visible) {
   $('backToLauncher').hidden = visible;
   $('homeGesture').hidden = visible;
   reels.inert = visible;
-  $('cards').inert = visible;
 }
 
 function prepareLaunchVideo() {
@@ -203,11 +265,11 @@ function enterSolution() {
   requestAnimationFrame(() => showExploreHint(currentHintPage()));
 }
 
-function returnToLauncher() {
+function returnToLauncher(resetGuide = true) {
   stopLaunch?.();
   setLauncherVisible(true);
   closeSheet();
-  hintProgress.clear();
+  if(resetGuide){hintProgress.clear();hintHistory.length=0;}
   showExploreHint('launcher', true);
   $('launchApp').focus({preventScroll:true});
 }
@@ -272,6 +334,7 @@ function installOnboarding() {
     enterSolution();
     window.scrollTo({top:0});
     ($('tourLauncher').hidden ? $('homeGesture') : $('launchApp')).focus({preventScroll:true});
+    playState();
   };
   $('backToCase').onclick = () => {
     stopLaunch?.();
@@ -297,17 +360,25 @@ function installOnboarding() {
   };
   gesture.onpointercancel = () => { swipeStart = undefined; };
   gesture.onclick = () => { if ($('tourLauncher').hidden) returnToLauncher(); };
-  $('toggleHints').onclick = () => {
-    hintsEnabled = !hintsEnabled;
-    $('toggleHints').textContent = hintsEnabled ? 'Скрыть подсказки' : 'Показать подсказки';
-    $('toggleHints').setAttribute('aria-pressed', String(hintsEnabled));
-    if (hintsEnabled) {
-      hintProgress.clear();
-      showExploreHint(currentHintPage(), true);
-    } else dismissExploreHint();
+  $('closeHints').onclick = () => {
+    hintsEnabled = false;
+    $('toggleHints').hidden = false;
+    dismissExploreHint();
+    $('toggleHints').focus({preventScroll:true});
   };
+  $('toggleHints').onclick = () => {
+    hintsEnabled = true;
+    $('toggleHints').hidden = true;
+    const current = currentHintPage();
+    if (!guideComplete() && hintSteps[current] && hintProgress.get(current) >= hintSteps[current].length) {
+      hintProgress.set(current, hintSteps[current].length - 1);
+    }
+    showExploreHint(hintSteps[current] ? current : 'resume', true);
+    $('closeHints').focus({preventScroll:true});
+  };
+  $('prevHint').onclick = previousHint;
   $('solution').addEventListener('click', event => {
-    if (!hintsEnabled || $('exploreHint').hidden || ['launcher','finish'].includes(hintRoute)) return;
+    if (!hintsEnabled || $('exploreHint').hidden || hintRoute === 'finish') return;
     const target = hintTarget();
     if (!hintSteps[hintRoute]?.[hintStep]?.[3] || !(target === event.target || target?.contains(event.target))) return;
     advanceHint();
@@ -322,6 +393,6 @@ function installOnboarding() {
     showExploreHint(hintRoute, true);
   };
   window.addEventListener('resize', positionHint);
-  $('overlay').addEventListener('scroll', positionHint, true);
-  reels.addEventListener('scroll', positionHint, {passive:true});
+  $('overlay').addEventListener('scroll', onGuideScroll, true);
+  reels.addEventListener('scroll', onGuideScroll, {passive:true});
 }

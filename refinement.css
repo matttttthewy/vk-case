@@ -308,3 +308,180 @@ body{background:#0c0c0d;color:#fff}
   #solution .stage { order: -1; }
   .launcherIcon { width: min(12vw, 50px); }
 }
+
+#brief, #info {
+  padding: 0;
+  overflow: hidden;
+  max-height: min(84dvh, 760px);
+}
+#brief[open], #info[open] {
+  display: flex;
+  flex-direction: column;
+}
+#brief form, #info form {
+  flex: 0 0 auto;
+  padding: 10px 14px 0;
+  display: flex;
+  justify-content: flex-end;
+  background: #202023;
+}
+.caseDialogBody {
+  padding: 1px clamp(18px, 5vw, 30px) 26px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.caseDialogBody .eyebrow { margin-top: 0; }
+
+#solution .lead {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-weight: 400;
+  line-height: 1.7;
+}
+.launcherIcon {
+  background: url(media/ios/icons.webp) var(--icon-x) var(--icon-y) / 400% 700% no-repeat;
+}
+.iosDock .launcherIcon { width: 15%; }
+.homeHero > img {
+  aspect-ratio: 740 / 610;
+  object-fit: cover;
+}
+.homeHero > h2 {
+  margin: -18px 12px 5px;
+  position: relative;
+  font-size: clamp(21px, 4vw, 33px);
+  text-shadow: 0 2px 12px #000;
+}
+.referencePoster img { border-radius: 5px; }
+
+#exploreHint .hintTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -5px -6px 7px 0;
+}
+#exploreHint .hintTop .hintLabel { margin: 0; }
+#exploreHint #closeHints {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 10px;
+  background: #36312e;
+  color: #fff3ea;
+  font-size: 21px;
+  line-height: 1;
+}
+#exploreHint #closeHints.hintFocus { box-shadow: 0 0 0 2px var(--guide-color); }
+#exploreHint #prevHint { background: #36312e; }
+#solution .solutionControls button[hidden], #exploreHint button[hidden] { display: none; }
+
+.viewport .hintFocus { --guide-radius: 13px; }
+.viewport .hintFocus:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--guide-color);
+}
+.viewport .film h2 button.hintFocus {
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+.viewport .reel .description.hintFocus,
+.viewport .reel .description.hintFocus[aria-expanded="true"] {
+  border-radius: var(--guide-radius);
+  box-shadow: 0 0 0 2px var(--guide-color);
+  padding: 6px;
+  margin-inline: -6px;
+}
+.viewport .nav button.hintFocus { position: relative; box-shadow: none; }
+.viewport .nav button.hintFocus::after {
+  content: "";
+  position: absolute;
+  inset: 1px max(3px, 10%);
+  border: 2px solid var(--guide-color);
+  border-radius: var(--guide-radius);
+  pointer-events: none;
+}
+.viewport .profileActivity .profileLink.hintFocus,
+.viewport .profileFolder.hintFocus,
+.viewport .squareGrid .posterTile.hintFocus {
+  box-shadow: none;
+  outline: 2px solid var(--guide-color);
+  outline-offset: -2px;
+  border-radius: var(--guide-radius);
+}
+.viewport .profileFolder,
+.viewport .squareGrid .posterTile {
+  align-self: start;
+  padding: 6px;
+  transition: none;
+}
+.viewport .profileFolder .folderCover,
+.viewport .squareGrid .posterTile img { border-radius: 8px; }
+.viewport :is(.profileFolder,.posterTile) span:not(.folderCover) { display: block; }
+.viewport .talkSheet .row small.hintFocus { box-shadow: inset 0 -2px 0 var(--guide-color); }
+.viewport #commentForm input.hintFocus { box-shadow: inset 0 0 0 2px var(--guide-color); }
+.viewport .timeline [data-seek].hintFocus { box-shadow: none; }
+.viewport .timeline:has([data-seek].hintFocus) { box-shadow: 0 0 0 4px #161216, 0 0 0 6px var(--guide-color); }
+
+.friendEntry button.friendMessage {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.friendMessage svg { width: 19px; height: 19px; }
+#messageForm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-block: 13px;
+}
+#messageForm button { display: grid; place-items: center; }
+.demoMessages { display: grid; justify-items: end; gap: 7px; }
+.demoMessages p {
+  margin: 0;
+  max-width: 88%;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  border-radius: 12px 12px 3px 12px;
+  background: #4b2a1b;
+  color: #fff4ec;
+}
+.levelList .levelRow { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+.levelList .rankBadge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 12px;
+  color: #ff8a51;
+  background: #2b1e17;
+}
+.levelList .rankBadge svg { width: 32px; height: 32px; stroke-width: 1.35; }
+.levelList .serviceLevel .rankBadge { color: #ff9969; }
+.pointsStage .rankGift {
+  border-left: 2px solid #ff8a51;
+  padding-left: 11px;
+  color: #ffd0b8;
+}
+
+@media (min-width:761px) and (max-height:870px) {
+  #solution { padding-block: 16px 19px; }
+  #solution .intro { padding-top: 2px; }
+  #solution .intro h1 { font-size: clamp(56px, 7vw, 90px); margin-block: 8px 12px; }
+  #solution .phone { min-width: min(300px, calc((100svh - 115px) * .465)); }
+}
+@media (max-width:760px) {
+  #solution .intro > .lead {
+    display: block;
+    order: -4;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+  }
+  #solution .intro > .lead br { display: none; }
+}

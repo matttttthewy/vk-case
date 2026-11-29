@@ -58,7 +58,7 @@ function comments() {
 
 function friends() {
   const list=data.friendIds, entries=friendDirectory.filter(p=>list.includes(p.id));
-  fullPage('friends','Друзья','<div class="friendList">'+entries.map(p=>friendRow(p,false)).join('')+'</div><h4>Добавить друга из контактов</h4><p class="quiet">Найди знакомого в примере телефонной книги. Здесь используются демонстрационные контакты.</p><input id="findFriend" type="search" aria-label="Поиск по контактам" placeholder="Имя или ник"><div id="peopleResults"></div>');
+  fullPage('friends','Друзья','<div class="friendList">'+entries.map(p=>friendRow(p,false)).join('')+'</div><h4>Добавить друга из контактов</h4><p class="quiet">В концепте здесь можно добавить друзей из ВКонтакте. Для пробы доступны демо-контакты.</p><input id="findFriend" type="search" aria-label="Поиск по контактам" placeholder="Имя или ник"><div id="peopleResults"></div>');
   const results=$('peopleResults'),input=$('findFriend');
   const friendList=$('overlay').querySelector('.friendList');
   function update(){const query=input.value.trim().toLocaleLowerCase();results.innerHTML=friendDirectory.filter(p=>!list.includes(p.id)&&(p.name+' '+p.id).toLocaleLowerCase().includes(query)).map(p=>friendRow(p,true)).join('')||'<p class="quiet">Совпадений нет</p>';}
@@ -75,5 +75,31 @@ function friends() {
   };
 }
 function friendRow(person, add) {
-  return '<div class="friendEntry"><span class="avatar">'+person.name[0]+'</span><div><b>'+person.name+'</b><small>@'+person.id+'</small></div>'+(add?'<button data-add-person="'+person.id+'" aria-label="Добавить '+person.name+'">Добавить</button>':'')+'</div>';
+  const name=esc(person.name), id=esc(person.id);
+  const action=add
+    ? `<button data-add-person="${id}" aria-label="Добавить ${name}">Добавить</button>`
+    : `<button class="friendMessage" data-message="${id}" aria-label="Сообщение для ${name}">${icon('comments')}</button>`;
+  return `<div class="friendEntry"><span class="avatar">${name[0]}</span><div><b>${name}</b><small>@${id}</small></div>${action}</div>`;
+}
+
+function messageFriend(id) {
+  const person=friendDirectory.find(friend=>friend.id===id);
+  if(!person||!data.friendIds.includes(id))return;
+  const thread=((data.directMessages??={})[id]??=[]);
+  fullPage('messages',esc(person.name),`<p class="quiet">Демонстрационная переписка. Сообщения остаются в этом браузере.</p>
+    <div class="demoMessages" aria-live="polite"></div>
+    <form id="messageForm"><input required maxlength="400" aria-label="Сообщение" placeholder="Написать о фильме"><button type="submit" aria-label="Отправить сообщение">${icon('share')}</button></form>`);
+  const form=$('messageForm'), list=$('overlay').querySelector('.demoMessages'), input=form.querySelector('input');
+  const update=()=>{list.innerHTML=thread.map(body=>`<p>${esc(body)}</p>`).join('');};
+  update();
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const body=input.value.trim();
+    if(!body)return;
+    thread.push(body);
+    input.value='';
+    persist();
+    update();
+    list.lastElementChild?.scrollIntoView({block:'nearest'});
+  };
 }

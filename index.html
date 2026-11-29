@@ -6,12 +6,12 @@
 <p class="casePrototype">Интерактивный прототип</p>
 <p class="caseLead">Как превратить «не знаю, что посмотреть»<br>в «О, это мой фильм на вечер!»</p>
 <div class="caseColumns">
-<article><h2>Задача</h2><p>Помочь зрителю быстрее найти интересное кино и дать повод возвращаться. Для этого я предлагаю сделать выбор более личным: показывать рекомендации по вкусу, советы друзей и обсуждения фильмов.</p></article>
-<article><h2>Почему Кинопоиск</h2><p>Я выбрал Кинопоиск за яркий, узнаваемый дизайн и удобный интерфейс, знакомый миллионам зрителей. Мне было интересно, как сделать выбор фильма ещё проще.</p></article>
-<article><h2>Моё решение</h2><p>Я добавил в «Что смотреть» короткие трейлеры, рекомендации по интересам и ленту друзей. Из ролика можно перейти к обсуждению или карточке фильма. В «Моём» появились папки с превью, друзья и экран личного прогресса.</p></article>
+<article><h2>Задача</h2><p>Помочь зрителю быстрее найти интересное кино и дать повод вернуться. Для этого я предлагаю знакомый формат коротких видео, рекомендации по вкусу и советы друзей.</p></article>
+<article><h2>Почему Кинопоиск</h2><p>Я выбрал Кинопоиск за яркий, узнаваемый дизайн и удобный интерфейс, знакомый миллионам зрителей. Мне было интересно, как сделать выбор проще и увлекательнее. В коротком ролике легче почувствовать атмосферу фильма и решить, хочется ли смотреть дальше.</p></article>
+<article><h2>Моё решение</h2><p>Во вкладку «Что смотреть» я добавил короткие трейлеры, рекомендации по интересам и ленту друзей. Во вкладку «Моё» добавил папки с превью, друзей и личный прогресс. На Главной к прогрессу можно перейти из задания.</p></article>
 </div>
 <button id="enterSolution" class="primary">Открыть прототип</button>
-</section><main id="solution" hidden><section class="intro"><h1>Что <em>смотреть</em></h1><p class="eyebrow"><i></i> Интерактивный прототип</p><p class="lead">Выбирай кино по коротким превью.<br>Листай ленту, узнавай, что понравилось друзьям, и сохраняй фильмы на вечер.</p><div class="solutionControls"><button id="toggleHints" aria-pressed="true">Скрыть подсказки</button><button id="backToCase">К описанию кейса</button><button id="backToLauncher" hidden>На рабочий стол</button></div><aside id="exploreHint" hidden aria-live="polite"><small class="hintLabel">Подсказка</small><b></b><p></p><div class="hintActions"><button id="tryHint" hidden></button><button id="nextHint">Дальше</button></div></aside><div class="picks"><div class="sectiontitle">В этой ленте <span id="counter"></span></div><div id="cards"></div></div></section>
+</section><main id="solution" hidden><section class="intro"><h1>Что <em>смотреть</em></h1><p class="eyebrow"><i></i> Интерактивный прототип</p><p class="lead">Выбирай кино по коротким превью.<br>Листай ленту, узнавай, что понравилось друзьям, и сохраняй фильмы на вечер.</p><div class="solutionControls"><button id="toggleHints" hidden>Показать подсказки</button><button id="backToCase">К описанию кейса</button><button id="backToLauncher" hidden>На рабочий стол</button></div><aside id="exploreHint" hidden aria-live="polite"><div class="hintTop"><small class="hintLabel">Подсказка</small><button id="closeHints" type="button" aria-label="Скрыть подсказки" title="Скрыть подсказки">×</button></div><b></b><p></p><div class="hintActions"><button id="prevHint" type="button" hidden>Назад</button><button id="tryHint" hidden></button><button id="nextHint">Дальше</button></div></aside></section>
 <section class="stage" aria-label="Прототип приложения"><div class="phone" id="phone"><span class="phoneKeys" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div id="volumeDock" hidden><label><span class="srOnly">Громкость превью</span><input type="range" min="0" max="100" value="0" aria-label="Громкость превью"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8"/></svg></label></div><div class="viewport" id="viewport"><div class="reels" id="reels" aria-label="Трейлеры"></div><div class="status"><b id="clock"></b><i aria-hidden="true"></i><span class="signals">
 <svg class="signalBars" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="10" width="3" height="4" rx=".7"/><rect x="5" y="8" width="3" height="6" rx=".7"/><rect x="9" y="5" width="3" height="9" rx=".7"/><rect x="13" y="2" width="3" height="12" rx=".7"/></svg>
 <svg class="wifiIcon" viewBox="0 0 20 16" aria-hidden="true"><path d="M2.2 5a12.1 12.1 0 0 1 15.6 0M4.9 8a8.1 8.1 0 0 1 10.2 0M7.5 11a4 4 0 0 1 5 0"/><circle cx="10" cy="13.6" r="1.1"/></svg>
@@ -26,40 +26,41 @@
 </nav><button class="homeGesture" id="homeGesture" aria-label="На рабочий стол телефона" hidden></button><div class="notice" id="notice" role="status"></div><div id="overlay" class="overlay" hidden></div>
 <div id="tourLauncher">
   <div class="iosGrid">
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#64fa83" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.3c0 4.1-3.4 6.7-8 6.7H9l-4.5 2v-4C3.1 14.7 3 13.1 3 11.3 3 7.2 6.6 4 11.6 4S20 7.2 20 11.3Z"/></svg></span><small>Сообщения</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ff716b" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4m8-4v4M4 9h16m-11 5 2-1v4m2-4h3l-2 4"/></svg></span><small>Календарь</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ffa5eb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9C8 5 11 2 14 4c2 1 1 4 0 6 4-3 7-1 6 2-1 3-4 3-6 2 3 4 1 7-2 6-3-1-3-4-2-6-4 3-7 1-6-2 1-3 4-3 6-2-3-3-2-5 0-6"/><circle cx="12" cy="12" r="1.8"/></svg></span><small>Фото</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#d9dae4" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6.5 9.5 4h5L16 6.5m2 3h.1"/></svg></span><small>Камера</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#f2e8db" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.5V12l3.5 2.3"/></svg></span><small>Часы</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#7de4d2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 5-2 6 2 5-2v14l-5 2-6-2-5 2V6Zm5-2v14m6-12v14"/><path d="m6 14 5-5 6 5 3-3"/></svg></span><small>Карты</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#a7ddff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6a4 4 0 1 1 6 5m-2.5-8v1m4.6 2 .7-.6M6.4 18.5h11a3.3 3.3 0 0 0 0-6.6h-1.1a4.7 4.7 0 0 0-9.1 1.3h-.8a2.7 2.7 0 1 0 0 5.3Z"/></svg></span><small>Погода</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ff9877" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10m-10 6h10m-10 6h10"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg></span><small>Напоминания</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ffe179" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M5 8h14m-10 4h6m-6 4h4"/></svg></span><small>Заметки</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#75d9fc" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-6m-4 0h4v4"/></svg></span><small>Акции</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:0%;" aria-hidden="true"></span><small>Сообщения</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:0%;" aria-hidden="true"></span><small>Календарь</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:0%;" aria-hidden="true"></span><small>Фото</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:0%;" aria-hidden="true"></span><small>Камера</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Часы</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Карты</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Погода</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Напоминания</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:33.33333%;" aria-hidden="true"></span><small>Заметки</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:33.33333%;" aria-hidden="true"></span><small>Акции</small></div>
     <button id="launchApp" class="iosApp kpApp" aria-label="Открыть Кинопоиск"><img src="media/ios/kinopoisk.webp" alt=""><small>Кинопоиск</small></button>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#5dbdff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 19 8-14m-4 0 8 14M4 15h16"/></svg></span><small>App Store</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#e893ff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="1.6"/><path d="M8.5 14a6.3 6.3 0 1 1 7 0M6 17a9.2 9.2 0 1 1 12 0m-7.6-4h3.2l-.5 6a1.1 1.1 0 0 1-2.2 0Z"/></svg></span><small>Подкасты</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ffb96d" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a7 7 0 0 0-8-1v13a7 7 0 0 1 8 1 7 7 0 0 1 8-1V5a7 7 0 0 0-8 1Zm0 0v13"/></svg></span><small>Книги</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ffd27c" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7m-15-1v10h12V10m-8 10v-6h4v6"/></svg></span><small>Дом</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#91d9c9" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M4 10h16m-16 3h16m-5 2h2"/></svg></span><small>Wallet</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#eee9ff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="m10 9.5 4 2.5-4 2.5Z"/></svg></span><small>TV</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#ff6e9f" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 4.8 12a4.3 4.3 0 0 1 6-6L12 7.1 13.2 6a4.3 4.3 0 0 1 6 6Z"/></svg></span><small>Здоровье</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#d1d5e3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.8v3m0 12.4v3m-9.2-9.2h3m12.4 0h3M5.5 5.5l2.1 2.1m8.8 8.8 2.1 2.1m0-13-2.1 2.1m-8.8 8.8-2.1 2.1"/></svg></span><small>Настройки</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#75c8ff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4Z"/></svg></span><small>Файлы</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#6ee7a6" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.7"/><circle cx="12" cy="12" r="1.3"/><path d="m12 12 6-6"/></svg></span><small>Локатор</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#77f19c" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 10 5-2v8l-5-2"/></svg></span><small>FaceTime</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#f0edff" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="4"/><path d="M9 6V3.5h6V6m-6 12v2.5h6V18m-3-8v3l2 1"/></svg></span><small>Watch</small></div>
-    <div class="iosApp"><span class="launcherIcon" style="--icon-color:#d9dde8" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.2"/><path d="M7.5 17a4.7 4.7 0 0 1 9 0"/></svg></span><small>Контакты</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:33.33333%;" aria-hidden="true"></span><small>App Store</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:50%;" aria-hidden="true"></span><small>Подкасты</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:50%;" aria-hidden="true"></span><small>Книги</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:50%;" aria-hidden="true"></span><small>Дом</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:50%;" aria-hidden="true"></span><small>Wallet</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:66.66667%;" aria-hidden="true"></span><small>TV</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Здоровье</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Настройки</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Файлы</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Локатор</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:83.33333%;" aria-hidden="true"></span><small>FaceTime</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Watch</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Контакты</small></div>
   </div>
   <span class="iosSearch">⌕ Поиск</span>
   <div class="iosDock">
-    <span class="launcherIcon" style="--icon-color:#68fb87" role="img" aria-label="Телефон"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 5 5c-1.4 1.4.2 5.5 3.7 9s7.6 5.1 9 3.7l1.2-2.7-4-2.4-1.8 1.4a15.6 15.6 0 0 1-4.2-4.3L10 8Z"/></svg></span>
-    <span class="launcherIcon" style="--icon-color:#6fd6ff" role="img" aria-label="Почта"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="m5 7 7 6 7-6"/></svg></span>
-    <span class="launcherIcon" style="--icon-color:#ff729d" role="img" aria-label="Музыка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l10-2v11M9 8l10-2"/><ellipse cx="6.5" cy="17.5" rx="2.5" ry="2"/><ellipse cx="16.5" cy="15.5" rx="2.5" ry="2"/></svg></span>
-    <span class="launcherIcon" style="--icon-color:#70dcff" role="img" aria-label="Safari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5ZM12 6v1m0 10v1m-6-6h1m10 0h1"/></svg></span></div></div></div><div id="guidePointer" hidden aria-hidden="true"><svg viewBox="0 0 130 130"><path d="M12 8 C115 0 125 70 73 114 M72 96 L73 114 L91 108"/></svg></div></div>
+    <span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:33.33333%;" role="img" aria-label="News"></span>
+    <span class="launcherIcon" style="--icon-x:0%;--icon-y:100%;" role="img" aria-label="Телефон"></span>
+    <span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:100%;" role="img" aria-label="Почта"></span>
+    <span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:100%;" role="img" aria-label="Музыка"></span>
+    <span class="launcherIcon" style="--icon-x:100%;--icon-y:100%;" role="img" aria-label="Safari"></span></div></div></div><div id="guidePointer" hidden aria-hidden="true"><svg viewBox="0 0 130 130"><path d="M12 8 C115 0 125 70 73 114 M72 96 L73 114 L91 108"/></svg></div></div>
 
 </section></main><footer><a href="https://matvei.pro/" target="_blank" rel="noopener">Моё резюме</a></footer><dialog id="brief" aria-labelledby="briefTitle">
-<form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form>
+<form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div class="caseDialogBody">
 <p class="eyebrow">КЕЙС ДЛЯ ВКОНТАКТЕ</p>
 <h2 id="briefTitle">Задание ВКонтакте</h2>
 <h3>Цель</h3>
@@ -83,15 +84,13 @@
 <li>Продуктовое мышление: умеешь ли ты находить способы улучшить метрики и понимаешь ли, на что влияет твоя доработка.</li>
 <li>Работу с ИИ: насколько прототип готов к передаче в работу и сколько времени заняла сборка.</li>
 </ol>
-</dialog>
-<dialog id="info" aria-labelledby="solutionTitle"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><p class="eyebrow">МОЁ РЕШЕНИЕ</p><h2 id="solutionTitle">От короткого трейлера к фильму</h2>
-<p>Для задания ВКонтакте я выбрал Кинопоиск и доработал два раздела, «Что смотреть» и «Моё». Цель — сократить путь от вопроса «Что включить?» до выбора фильма и дать зрителю повод вернуться к своим находкам.</p>
+</div></dialog>
+<dialog id="info" aria-labelledby="solutionTitle"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div class="caseDialogBody"><p class="eyebrow">МОЁ РЕШЕНИЕ</p><h2 id="solutionTitle">От короткого трейлера к фильму</h2>
+<p>Для задания ВКонтакте я выбрал Кинопоиск и доработал два раздела, «Что смотреть» и «Моё». Моя цель – помочь зрителю быстрее выбрать фильм и дать повод вернуться к своим находкам.</p>
 <h3>Как устроен выбор</h3>
 <p>В «Что смотреть» я добавил три ленты коротких трейлеров. Это знакомый формат, в котором можно за несколько секунд понять, нравится ли атмосфера фильма. «Для вас» помогает искать кино по своему вкусу, «Друзья» показывает, что знакомые смотрели, оценивали и обсуждали, а «Популярное» помогает быстро найти заметные фильмы.</p>
 <h3>Что можно сделать с роликом</h3>
-<p>Из превью можно открыть знакомую карточку с сюжетом и актёрами, обсудить кадр в комментариях или отправить ссылку другу. Сохранишь превью — ролик появится в «Сохранённых превью», а фильм в «Буду смотреть». Сохранишь фильм из карточки — он появится только в «Буду смотреть».</p>
+<p>Из превью можно открыть знакомую карточку с сюжетом и актёрами, обсудить кадр в комментариях или отправить ссылку другу. При сохранении превью ролик появится в «Сохранённых превью», а фильм попадёт в «Буду смотреть». Из карточки сохраняется только фильм. Лайк добавляет ролик в «Понравившиеся превью» и помогает ленте «Для вас» чаще показывать похожие видео.</p>
 <h3>Зачем возвращаться</h3>
-<p>В «Моём» я добавил папки «Сохранённые превью» и «Понравившиеся превью», поиск друзей по контактам и экран «Мой уровень». Папки помогают найти ролик, который зацепил, а уровень показывает, как зритель участвует в жизни кинотеатра. Главная, билеты и поиск сохраняют свои привычные сценарии.</p>
-<h3>Как проверить эффект</h3>
-<p>Сравню, сколько времени зрителю нужно, чтобы выбрать и сохранить фильм. После запуска посмотрю, как часто из ленты открывают карточку и начинают просмотр, а также возвращаются ли зрители к сохранённым превью в течение недели.</p>
-<small>В прототипе используются демонстрационные рекомендации, контакты и обсуждения. Сохранения и добавленные комментарии остаются в этом браузере.</small></dialog><script src="catalog.js"></script><script src="cast.js"></script><script src="social.js"></script><script src="extra-films.js"></script><script src="film-card.js"></script><script src="volume.js"></script><script src="reference-data.js"></script><script src="context.js"></script><script src="levels.js"></script><script src="onboarding.js"></script><script src="app.js"></script></body></html>
+<p>В «Моём» я добавил папки «Сохранённые превью» и «Понравившиеся превью», поиск друзей по контактам и экран «Мой уровень». Папки помогают найти ролик, который зацепил, а уровень показывает, как зритель участвует в жизни кинотеатра. На Главной карточка в «Заданиях Кинопоиска» ведёт к личному прогрессу.</p>
+<small>В прототипе используются демонстрационные рекомендации, контакты и обсуждения. Сохранения и добавленные комментарии остаются в этом браузере.</small></div></dialog><script src="catalog.js"></script><script src="cast.js"></script><script src="social.js"></script><script src="extra-films.js"></script><script src="film-card.js"></script><script src="volume.js"></script><script src="reference-data.js"></script><script src="context.js"></script><script src="levels.js"></script><script src="onboarding.js"></script><script src="app.js"></script></body></html>

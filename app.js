@@ -15,10 +15,25 @@ const films=[
 films.push(...extraFilms);
 const feeds={'Для вас':[0,10,4,9,8],'Друзья':[1,2,14,5,11],'Популярное':[3,13,6,12,7]};
 const mainModes=Object.keys(feeds);
+const defaultRecommendations=[...feeds['Для вас']];
+const tasteTags=film=>(film.meta+' '+(catalog[film.id]?.genre||'')).toLowerCase().match(/боевик|драм[аы]|детектив|фэнтези|хоррор|триллер|комеди[яи]|фантастик[аи]|приключени[яй]/g)||[];
+function updateRecommendations(){
+ const weights=new Map();
+ for(const film of films){
+  if(!data.previewPreferences?.[film.id])continue;
+  for(const tag of new Set(tasteTags(film)))weights.set(tag,(weights.get(tag)||0)+1);
+ }
+ const score=index=>[...new Set(tasteTags(films[index]))].reduce((sum,tag)=>sum+(weights.get(tag)||0),0);
+ const ordered=[...defaultRecommendations].sort((a,b)=>score(b)-score(a));
+ if(ordered.some((index,i)=>index!==feeds['Для вас'][i])){
+  feeds['Для вас']=ordered;
+  if(feedMode==='Для вас')feedMode='';
+ }
+}
 const details=['Уик ищет выход из-под власти Правления кланов. Путь к последнему поединку ведёт его через Осаку, Берлин и Париж.','В столице Российской империи встречаются люди из совершенно разных миров. Им приходится работать вместе, ведь разгадка кроется в деталях крошечного механизма.','Чтобы добраться до чужого состояния, участникам операции приходится играть сразу несколько ролей. Чем ближе добыча, тем труднее придерживаться плана.'];
 const pages=['film/1267348','film/6553075','film/5437609','film/4664634','film/5364350','series/4365427','film/464475','film/4876869','film/5452841','film/5437088','film/1047492','film/6530127','film/5189350','film/915178','film/5235968'];
 const folderNames={save:'Сохранённые превью',like:'Понравившиеся превью'};
-let folderKey='',lastFeed='Для вас',volume=.65;
+let folderKey='',openedFolder='save',lastFeed='Для вас',volume=.65;
 const selected=k=>films.map((f,i)=>data[k][f.id]?i:-1).filter(i=>i>=0);
 const collectionItems=k=>selected(k==='save'?'reelSave':k);
 const icons={star:'<path d="m12 2 3 6.5 7 .8-5.2 4.9 1.4 7.1-6.2-3.5-6.2 3.5 1.4-7.1L2 9.3l7-.8z"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5M4 21h16"/>',bag:'<path d="M3 8h18l-2 13H5zM8 8V4h8v4"/>',like:'<path d="M20.5 4.8a5.1 5.1 0 0 0-7.2 0L12 6.2l-1.3-1.4a5.1 5.1 0 0 0-7.2 7.3L12 21l8.5-8.9a5.1 5.1 0 0 0 0-7.3Z"/>',comments:'<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.3-4.8A8.5 8.5 0 1 1 21 11.5Z"/>',share:'<path d="m21 3-6 18-4.5-8.5L3 9l18-6ZM10.5 12.5 21 3"/>',save:'<path d="M6 3h12v18l-6-4-6 4V3Z"/>',feed:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',check:'<path d="m4 12 5 5 11-11"/>'};
@@ -33,12 +48,13 @@ let data=blank();data.friendIds=[...starterFriendIds];try{
 }catch{}
 // Old versions saved both items together. Keep those existing reels on upgrade.
 data.reelSave ??= {...data.save};
+data.previewPreferences ??= {};
 let mode='Для вас',pos=0,paused=false,opened='',auto=false,noticeTimer;
 const current=()=>films[feeds[mode][pos]];
 const persist=()=>{if(!auto)try{localStorage.setItem('kinolenta-v1',JSON.stringify(data))}catch{}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reels=$('reels');
-let muted=false, frame, dragged=false, feedMode='', requestId=0;
+let muted=false, frame, dragged=false, feedMode='', requestId=0, scrubbed=null;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const soundIcon=on=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/>'+(on?'<path d="M15 8q5 4 0 8m3-11q7 7 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')+'</svg>';
 function note(s){$('notice').classList.toggle('savedToast',s.startsWith('Сохранено:'));clearTimeout(noticeTimer);$('notice').textContent=s;noticeTimer=setTimeout(()=>$('notice').replaceChildren(),2600)}
@@ -65,7 +81,7 @@ function makeReel(n){
   const played = video.currentTime / video.duration || 0;
   bar.style.transform = 'scaleX(' + played + ')';
   timeline.style.setProperty('--played', played * 100 + '%');
-  timeline.querySelector('[data-seek]').value = Math.round(1000 * played);
+  if(video!==scrubbed)timeline.querySelector('[data-seek]').value = Math.round(1000 * played);
   const done=video.ended;
   ending.hidden=!done;el.classList.toggle('atEnd',done)
  }
@@ -78,7 +94,7 @@ function playState(){
  const epoch=++requestId;
  Array.from(reels.children).forEach((el,i)=>{
   const video=el.querySelector('video'),button=el.querySelector('[data-play]'),sound=el.querySelector('[data-sound]');
-  sound.innerHTML=soundIcon(!muted);el.querySelector('[data-volume]').value=muted?0:Math.round(volume*100);video.volume=volume;sound.ariaLabel=muted?'Включить звук':'Выключить звук';video.muted=muted;
+  sound.innerHTML=soundIcon(!muted);el.querySelector('[data-volume]').value=muted?0:Math.round(volume*100);video.volume=volume;sound.ariaLabel=muted?'Включить звук':'Выключить звук';video.muted=muted||video===scrubbed;
   if(i===pos)syncDock();
   const active=i===pos&&!paused&&$('tourLauncher').hidden&&(!opened||opened==='comments')&&!document.hidden&&!$('info').open&&!$('brief').open&&!$('solution').hidden;
   button.classList.toggle('hasPlay',i===pos&&paused);button.ariaLabel=paused?'Продолжить трейлер':'Приостановить трейлер';
@@ -104,7 +120,6 @@ function render(){
  Array.from(reels.children).forEach((el,i)=>{const f=films[feeds[mode][i]];
  el.querySelector('.actions').innerHTML=Object.entries(actions).map(([k,v])=>{const toggle=k==='like'||k==='save';const active=toggle&&!!data[k==='save'?'reelSave':k][f.id];return '<button class="'+(active?'on':'')+'" data-act="'+k+'" aria-label="'+v+'" title="'+v+'" '+(toggle?'aria-pressed="'+active+'"':'')+'>'+icon(k)+(k==='comments'?'<small>'+threadsFor(f).length+'</small>':'')+'</button>'}).join('')});
  if(folderKey){$('tabs').innerHTML='<button data-folderback>‹ К папке</button>';$('viewport').querySelector('.appname').textContent=folderNames[folderKey]}else $('viewport').querySelector('.appname').textContent='Что смотреть';
- $('counter').textContent=(pos+1)+' / '+feeds[mode].length;$('cards').innerHTML=feeds[mode].map((n,p)=>'<button data-pos="'+p+'" class="'+(p===pos?'selected':'')+'"><img alt="" src="media/'+films[n].id+'.webp">'+films[n].title+'</button>').join('');
  nav();playState();requestAnimationFrame(positionHint);
 }
 function closeSheet(){hideDock();dismissExploreHint();opened='';$('overlay').hidden=true;$('overlay').innerHTML='';$('overlay').classList.remove('full');nav();playState();requestAnimationFrame(()=>{if(!opened)showExploreHint(currentHintPage())})}
@@ -113,7 +128,7 @@ function move(n,smooth=true){
  if(changed||!smooth||reduced()){pos=target;paused=false;render();reels.scrollTop=target*reels.clientHeight}
  else reels.scrollTo({top:target*reels.clientHeight,behavior:'smooth'})
 }
-function setMode(m){folderKey='';lastFeed=m;mode=m;move(0,false)}
+function setMode(m){if(m==='Для вас')updateRecommendations();folderKey='';lastFeed=m;mode=m;move(0,false)}
 function setFilmSaved(filmId, saved) {
  data.save[filmId]=saved;
  if(saved)creditSave(filmId);
@@ -122,7 +137,10 @@ function toggle(k){
  const f=current(),store=k==='save'?data.reelSave:data.like;
  store[f.id]=!store[f.id];
  if(k==='save'&&store[f.id])setFilmSaved(f.id,true);
- if(k==='like'&&store[f.id])creditPreviewLike(f.id);
+ if(k==='like'){
+  data.previewPreferences[f.id]=store[f.id];
+  if(store[f.id])creditPreviewLike(f.id);
+ }
  persist();
  if(folderKey===k&&!store[f.id]){
   feeds[mode]=collectionItems(k);feedMode='';
@@ -133,12 +151,12 @@ function toggle(k){
  }
  render();
  reels.children[pos].querySelector('[data-act="'+k+'"]').classList.add('pulse');
- if(k==='like'){note(store[f.id]?'Показывать больше таких превью':'Отметка снята');return}
+ if(k==='like'){note(store[f.id]?'В «Понравившихся превью». Похожие ролики поднимутся в ленте «Для вас».':'Отметка снята');return}
  if(!store[f.id]){note('Превью убрано из сохранённых');return}
  note('Сохранено: превью в «Сохранённые превью», фильм в «Буду смотреть».');
  const go=document.createElement('button');go.textContent='Открыть';go.onclick=()=>{folder('save');$('notice').replaceChildren()};$('notice').append(go);
 }
-function sheet(kind,title,body){hideDock();dismissExploreHint();$('overlay').classList.remove('full');opened=kind;$('overlay').hidden=false;$('overlay').innerHTML='<section class="sheet" role="dialog" aria-label="'+title+'"><header><h3>'+title+'</h3><button aria-label="Закрыть" data-close>×</button></header>'+body+'</section>';nav();playState();requestAnimationFrame(()=>{if(opened===kind)showExploreHint(kind)})}
+function sheet(kind,title,body){hideDock();dismissExploreHint();$('overlay').classList.remove('full');opened=kind;$('overlay').hidden=false;$('overlay').innerHTML='<section class="sheet" role="dialog" aria-label="'+title+'"><header><h3>'+title+'</h3><button aria-label="Закрыть" data-close>×</button></header>'+body+'</section>';nav();playState();requestAnimationFrame(()=>{if(opened===kind)showExploreHint(currentHintPage())})}
 function fullPage(kind, title, content, back = true) {
  sheet(kind, title, back ? '<div class="sheetBody">'+content+'</div>' : content);
  const overlay = $('overlay'), root = overlay.querySelector('.sheet');
@@ -191,7 +209,8 @@ function allFilms(k){
  fullPage('allfilms',k==='save'?'Буду смотреть':'Понравившиеся фильмы','<div class="squareGrid">'+selected(k).map(n=>tile(k,n,true)).join('')+(k==='save'?Object.keys(data.contextSaves||{}).filter(id=>data.contextSaves[id]).map(referencePoster).join(''):'')+'</div>');
 }
 function folder(k){
- const ids=collectionItems(k);fullPage('folder',folderNames[k],ids.length?'<div class="squareGrid">'+ids.map(n=>tile(k,n)).join('')+'</div>':'<p class="quiet">Папка пока пуста. Добавь фильмы в ленте.</p>')
+ openedFolder=k;
+ const ids=collectionItems(k);fullPage('folder',folderNames[k],ids.length?'<div class="squareGrid">'+ids.map(n=>tile(k,n)).join('')+'</div>':'<p class="quiet">Папка пока пуста. '+(k==='like'?'Поставь лайк ролику во вкладке «Что смотреть».':'Сохрани ролик во вкладке «Что смотреть».')+'</p>')
 }
 function openCollection(k,id){
  if(!folderKey)lastFeed=mode;
@@ -216,6 +235,27 @@ reels.onclick=e=>{
  else if(e.target.closest('[data-sound]')){muted=!muted;if(!volume)volume=.65;playState()}
  else if(e.target.closest('[data-play]')){paused=!paused;playState()}
 };
+function startScrub(seek){
+ if(!seek||seek.closest('.reel')!==reels.children[pos])return;
+ scrubbed=seek.closest('.reel').querySelector('video');
+ scrubbed.muted=true;
+}
+const seekKey=key=>['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(key);
+reels.addEventListener('pointerdown',event=>startScrub(event.target.closest('[data-seek]')));
+reels.addEventListener('keydown',event=>{
+ if(seekKey(event.key))startScrub(event.target.closest('[data-seek]'));
+});
+reels.addEventListener('keyup',event=>{
+ if(event.target.matches('[data-seek]')&&seekKey(event.key))finishScrub();
+});
+function finishScrub(){
+ if(!scrubbed)return;
+ scrubbed.muted=muted;
+ scrubbed=null;
+}
+window.addEventListener('pointerup',finishScrub);
+window.addEventListener('pointercancel',finishScrub);
+window.addEventListener('blur',finishScrub);
 reels.addEventListener('input',e=>{
  if(e.target.matches('[data-seek]')){
   const reel=e.target.closest('.reel');
@@ -233,7 +273,7 @@ reels.addEventListener('input',e=>{
 });
 $('overlay').onclick=e=>{
  const b=e.target.closest('button');if(!b){if(e.target===$('overlay'))closeSheet();return}
- if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(['contextcard','referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='rankrules')rankPage();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
+ if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(['contextcard','referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
  else if(b.dataset.filmpage)openFilmCard(films.findIndex(f=>f.id===b.dataset.id),opened==='allfilms'||opened==='search'?b.dataset.filmpage:'profile');
  else if(b.dataset.allfilms)allFilms(b.dataset.allfilms);
  else if(b.dataset.folder)folder(b.dataset.folder);
@@ -241,13 +281,13 @@ $('overlay').onclick=e=>{
  else if(b.dataset.library)libraryInfo(b.dataset.library);
  else if(b.dataset.collection)openCollection(b.dataset.collection,b.dataset.id);
  else if(b.hasAttribute('data-friends'))friends();
- else if(b.hasAttribute('data-rank'))rankPage();
+ else if(b.hasAttribute('data-rank'))rankPage(opened==='home'?'home':'profile');
  else if(b.hasAttribute('data-rankrules'))rankRulesPage();
  else if(b.dataset.friendfilm)selectFilm(b.dataset.friendfilm);
+ else if(b.dataset.message)messageFriend(b.dataset.message);
 
 };
-$('profileNav').onclick=profile;$('feedNav').onclick=()=>{if(folderKey)setMode(lastFeed);else closeSheet();showExploreHint('feed')};
-$('cards').onclick=e=>{const b=e.target.closest('button');if(b&&$('tourLauncher').hidden&&!$('appSplash')){move(Number(b.dataset.pos));showExploreHint('feed')}};
+$('profileNav').onclick=profile;$('feedNav').onclick=()=>{if(folderKey)setMode(lastFeed);else {if(mode==='Для вас')updateRecommendations();closeSheet();render()}showExploreHint('feed')};
 reels.addEventListener('scroll',()=>{
  cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
  const idx=Math.min(reels.children.length-1,Math.max(0,Math.round(reels.scrollTop/reels.clientHeight)));
@@ -278,5 +318,5 @@ for(const [button,dialog] of [['openBrief','brief'],['about','info']]){
  $(button).onclick=()=>{$(dialog).showModal();playState()};
  $(dialog).addEventListener('close',playState);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='rankrules')rankPage();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
-updateBattery();updateClock();setInterval(updateClock,30000);installVolumeDock();installOnboarding();installReferenceActions();render();if(location.hash)selectFilm(location.hash.slice(1));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='rankrules')rankPage();else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
+updateBattery();updateClock();setInterval(updateClock,30000);installVolumeDock();installOnboarding();installReferenceActions();updateRecommendations();render();if(location.hash)selectFilm(location.hash.slice(1));
