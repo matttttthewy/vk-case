@@ -19,10 +19,10 @@ const hintSteps = {
     ['Для вас', 'Это лента коротких трейлеров с рекомендациями по вкусу. Свайпни вверх, чтобы увидеть следующий ролик.', '#tabs [data-mode="Для вас"]'],
     ['Звук под твоим контролем', 'Ролик начинается со звуком. Динамик выключает звук, а ползунок меняет громкость.', '@ [data-sound]'],
     ['Перемотка и повтор', 'Перемотай ролик до нужного фрагмента. В конце можно посмотреть его снова или открыть карточку фильма.', '@ [data-seek]'],
+    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Из карточки сохраняется только фильм. Лайк добавляет ролик в «Понравившиеся превью» и помогает находить похожие.', '@ [data-act="save"]'],
     ['Обсуди трейлер', 'Поделись впечатлением о фильме или обсуди любимый кадр с друзьями и другими зрителями.', '@ [data-act="comments"]', 'Открыть комментарии'],
     ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc] b'],
     ['Карточка фильма', 'Нажми на название. В карточке можно посмотреть трейлер целиком, прочитать сюжет, узнать, кто в ролях, и добавить фильм в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
-    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Закладка в карточке сохраняет только фильм.', '@ [data-act="save"]'],
     ['Что смотрят друзья', 'В этой ленте видно, кто из друзей посмотрел фильм, поставил оценку или оставил комментарий.', '#tabs [data-mode="Друзья"]', 'Открыть «Друзья»'],
     ['Что сейчас популярно', 'Здесь отдельная подборка популярных фильмов.', '#tabs [data-mode="Популярное"]', 'Открыть «Популярное»'],
     ['Открой «Моё»', 'Там можно найти отложенные фильмы, сохранённые превью и свой уровень.', '#profileNav', 'Открыть «Моё»']
@@ -177,7 +177,9 @@ function positionHint(){
   const isMiddleTab=target.matches('#feedNav, #ticketsNav, #profileNav');
   const line=target.id==='closeHints'
     ? closeHintPath(box,phone)
-    : isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
+    : target.matches('[data-mode="Друзья"]')
+      ? friendsGuidePath(box,phone)
+      : isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
   svg.querySelector('[data-guide-line]').setAttribute('d',line);
   pointer.hidden=false;
 }
@@ -187,6 +189,14 @@ function bottomGuidePath(target, box, phone) {
   const tip=phone.height+3;
   const offset=target.id==='profileNav'?23:-24;
   return `M${center+offset} ${tip+23} Q${center} ${tip+19} ${center} ${tip}`;
+}
+
+function friendsGuidePath(box, phone) {
+  const forYou=$('tabs').querySelector('[data-mode="Для вас"]').getBoundingClientRect();
+  const from=forYou.left+forYou.width*.5-phone.left;
+  const tip=box.left+box.width*.5-phone.left;
+  const y=box.bottom-phone.top+6;
+  return `M${from} ${y+27} Q${tip} ${y+27} ${tip} ${y}`;
 }
 
 function closeHintPath(box, phone) {
