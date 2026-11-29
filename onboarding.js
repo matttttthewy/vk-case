@@ -275,7 +275,7 @@ function closeHintPath(box, phone) {
 }
 
 function sideGuidePath(target, box, phone) {
-  const right=target.matches('.talkSheet [data-close], #openChatFilms, #chatSend, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends]');
+  const right=target.matches('.talkSheet [data-close], #openChatFilms, #chatSend, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], .friendList [data-message]');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;

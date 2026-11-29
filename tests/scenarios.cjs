@@ -92,6 +92,14 @@ for (const selector of ['[data-desc] b','#commentForm input']) {
  assert.equal(tipX+786,box.left-5);
  assert.equal(tipY+80,box.top+box.height/2);
 }
+const chatTarget={matches:selectors=>selectors.split(', ').includes('.friendList [data-message]')};
+const chatBox={left:1096,right:1136,top:350,width:40,height:40};
+const phoneBox={left:786,right:1164,top:80,width:378};
+document.documentElement={clientWidth:1363};
+const [chatStart,,chatCurve,,chatApproach,,chatTip,chatY]=guidePath(chatTarget,chatBox,phoneBox).match(/-?[0-9.]+/g).map(Number);
+assert(chatStart>phoneBox.width&&chatStart>chatCurve&&chatCurve>chatApproach&&chatApproach>chatTip);
+assert.equal(chatTip+phoneBox.left,chatBox.right+7);
+assert.equal(chatY+phoneBox.top,chatBox.top+chatBox.height/2);
 assert(chatFilmCatalog().some(entry=>entry.title==='Мастер и Маргарита'));
 
 delete data.contextSaves;
