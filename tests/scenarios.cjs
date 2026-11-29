@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const els=new Map(), make=()=>({value:'',children:[],style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},nodes:new Map(),clientHeight:600,scrollTop:0,replaceChildren(...args){this.children=args},focus(){},isConnected:true,querySelectorAll(){return []},getAttribute(){return null},closest(){return null},remove(){},append(){},querySelector(k){if(!this.nodes.has(k))this.nodes.set(k,make());return this.nodes.get(k)},play(){return Promise.resolve()},pause(){},click(){},scrollTo({top}){this.scrollTop=top},scrollIntoView(){},addEventListener(){},setAttribute(){},animate(){},getBoundingClientRect(){return {left:0,top:0,width:40,height:40}},parentElement:{remove(){}}});
 const doc={body:make(),getElementById(k){if(k==='appSplash')return null;if(!els.has(k))els.set(k,make());return els.get(k)},querySelectorAll(){return []},querySelector:make,createElement:make,addEventListener(){}};
-vm.runInNewContext(['catalog.js','cast.js','social.js','extra-films.js','film-card.js','volume.js','reference-data.js','context.js','levels.js','onboarding.js','app.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n')+`
+vm.runInNewContext(['catalog.js','cast.js','social.js','extra-films.js','film-card.js','volume.js','reference-data.js','context.js','levels.js','onboarding.js','app.js'].map(file=>fs.readFileSync((fs.existsSync('dist/index.html')?'dist/':'')+file,'utf8')).join('\n')+`
 assert.equal(films.length,15);assert.equal(new Set(mainModes.flatMap(k=>feeds[k])).size,15);for(const k of mainModes)assert.equal(feeds[k].length,5);
 for(const f of films){selectFilm(f.id);assert.equal(current().id,f.id)}
-setMode('Друзья');assert.equal(current().id,'lefty');profile();assert.match($('overlay').innerHTML,/Понравившиеся фильмы/);friends();assert.match($('overlay').innerHTML,/misha.film/);rankPage();assert.match($('overlay').innerHTML,/Знаток кино/);
+setMode('Друзья');assert.equal(current().id,'lefty');profile();assert.match($('overlay').innerHTML,/Понравившиеся фильмы/);friends();assert.match($('overlay').innerHTML,/misha.film/);rankPage();assert.match($('overlay').innerHTML,/Прогресс до уровня Кинолюбитель/);
 openCollection('save','opp');assert.equal(current().id,'opp');toggle('save');assert(!feeds[mode].includes(3));assert.equal(data.save.opp,true);assert.equal(data.reelSave.opp,false);setMode('Популярное');toggle('save');assert.equal(data.save.opp,true);assert.equal(data.reelSave.opp,true);
 setFilmSaved('centaur',true);assert.equal(data.save.centaur,true);assert(!data.reelSave.centaur);
 selectFilm('centaur');toggle('save');assert.equal(data.reelSave.centaur,true);setFilmSaved('centaur',false);assert.equal(data.reelSave.centaur,true);assert.equal(data.save.centaur,false);
@@ -23,7 +23,7 @@ move(1,false);performance.t+=1001;move(0,false);assert.equal(first.currentTime,0
 selectFilm('centaur');comments();let panel=$('overlay').querySelector('.sheet');const form=$('commentForm');panel.onclick({target:{closest(q){return q==='[data-answer]'?{dataset:{answer:'0'}}:null}}});form.querySelector('input').value='Проверка ответа';form.onsubmit({preventDefault(){}});assert.equal(data.comments.centaur.at(-1).parent,'0');assert.equal(data.comments.centaur.at(-1).to,'misha.film');
 const vote={dataset:{vote:'0'},querySelector:()=>({})};panel=$('overlay').querySelector('.sheet');panel.onclick({target:{closest(q){return q==='[data-vote]'?vote:null}},stopPropagation(){}});assert.equal(data.votes.centaur0,true);
 friends();$('peopleResults').onclick({target:{closest(){return {dataset:{addPerson:'dasha.frame'}}}}});assert(data.friendIds.includes('dasha.frame'));closeSheet();
-const score=points();setMode('Для вас');toggle('like');assert.equal(points(),score);
+const score=points();setMode('Для вас');toggle('like');assert.equal(points(),score+1);toggle('like');toggle('like');assert.equal(points(),score+1);
 const old=JSON.stringify(data.rewards);creditSave('opp');creditSave('opp');assert.equal(JSON.stringify(data.rewards),old);
 data.rewards={};creditComment('wick','Хороший фильм!');assert.equal(points(),3);
 creditComment('wick','Очень понравилось, как герои ведут разговор в начале фильма.');assert.equal(points(),5);
@@ -31,9 +31,9 @@ creditComment('lefty','Очень понравилось, как герои ве
 creditComment('lefty','Хорошо видно, что создатели с вниманием отнеслись к Петербургу.');assert.equal(points(),7);
 creditComment('opp','В большом зале музыка трогает сильнее, чем при просмотре дома.');assert.equal(points(),9);
 creditComment('back','Полезный обзор, пойду посмотрю этот фильм на выходных.');assert.equal(points(),9);
-creditSave('wick');creditSave('wick');assert.equal(points(),14);assert.equal(myRank().name,'Первый показ');creditSave('lefty');assert.equal(points(),15);assert.equal(myRank().name,'Кинолюбитель');
-for (const id of ['opp','wed','mando','money','frank','silk','mk','back','centaur']) creditSave(id);assert.equal(rankStats().saves,10);assert.equal(points(),23);
-const simulated={score:25,saves:5,comments:4,friends:0,watches:0,reviews:0};assert.equal(myRank(simulated).name,'Кинолюбитель');assert.equal(myRank({...simulated,friends:1}).name,'Киноман');
+creditSave('wick');creditSave('wick');assert.equal(points(),14);assert.equal(myRank().name,'Кинолюбитель');creditSave('lefty');assert.equal(points(),15);assert.equal(myRank().name,'Кинолюбитель');
+for (const id of ['opp','wed','mando','money','frank','silk','mk','back','centaur']) creditSave(id);assert.equal(Object.keys(data.rewards).filter(id=>id.startsWith('save:')).length,10);assert.equal(points(),23);
+assert.equal(myRank(19).name,'Кинолюбитель');assert.equal(myRank(23).name,'Киноман');assert.equal(myRank(30).name,'Завсегдатай кинозала');assert.equal(myRank(200).name,'Завсегдатай кинозала');
 openContext('home');assert.match($('overlay').innerHTML,/Витрины стримингов/);
 openContext('tickets');assert.match($('overlay').innerHTML,/Смотрите в кино/);
 openContext('search');assert.match($('overlay').innerHTML,/Фильмы, персоны, кинотеатры/);
@@ -46,7 +46,11 @@ $('tourLauncher').hidden=true;showExploreHint('home');assert.equal(hintRoute,'ho
 showExploreHint('feed');assert.equal(hintRoute,'feed');$('toggleHints').onclick();assert.equal(hintsEnabled,false);assert.equal($('exploreHint').hidden,true);showExploreHint('home');assert.equal($('exploreHint').hidden,true);
 opened='';$('toggleHints').onclick();assert.equal(hintsEnabled,true);assert.equal(hintRoute,'feed');assert.equal(hintStep,0);
 assert.match(folderTiles(),/^<button class="profileFolder" data-folder="save".*?data-folder="like".*?data-originalfolder="0"/s);
-rankPage();assert.match($('overlay').innerHTML,/Первый комментарий под трейлером/);assert.match($('overlay').innerHTML,/За что можно получать баллы/);assert.doesNotMatch($('overlay').innerHTML,/Баллы в прототипе/);rankRulesPage();assert.equal(opened,'rankrules');
+rankPage();assert.match($('overlay').innerHTML,/Как получить баллы/);
+assert.match($('overlay').innerHTML,/<progress[^>]+value="23" max="30"/);
+rankRulesPage();assert.equal(opened,'rankrules');assert.match($('overlay').innerHTML,/Знаток кино/);assert.match($('overlay').innerHTML,/Куратор подборок/);
+for (const page of guidePages) hintProgress.set(page,hintSteps[page].length);
+showExploreHint('search',true);assert.equal(hintRoute,'finish');assert.equal($('toggleHints').textContent,'Скрыть подсказки');
 for(const key of Object.keys(referenceShelves)){const html=referenceShelf(key);assert(html.includes('<img'));}
 openFilmCard(1,'home');returnFromFilm();assert.equal(opened,'home');openFilmCard(0,'tickets');returnFromFilm();assert.equal(opened,'tickets');
 $('backToCase').onclick();assert.equal($('solution').hidden,true);assert.equal($('caseIntro').hidden,false);

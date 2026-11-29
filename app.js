@@ -60,10 +60,12 @@ function makeReel(n){
  <div class="actions"></div><div class="film">${social}<h2><button data-detail aria-label="Открыть карточку: ${f.title}"><span>${f.title}</span></button></h2><div class="metadata">${f.meta}</div><button class="description" data-desc aria-expanded="false">${f.desc} <span class="extra"><span>${f.detail||details[n]}</span></span><b>Ещё</b></button></div>
  <div class="ending" hidden style="--cover:url(media/${f.id}.webp)"><strong>${f.title}</strong><button class="endDetail" data-detail>О фильме</button><button data-replay><span class="replayClock" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/></svg>↻</span>Смотреть превью снова</button></div>
  <div class="timeline"><i></i><input type="range" data-seek min="0" max="1000" value="0" aria-label="Перемотать превью"></div>`;
- const video=el.querySelector('video'),bar=el.querySelector('.timeline i'),ending=el.querySelector('.ending');
+ const video=el.querySelector('video'),timeline=el.querySelector('.timeline'),bar=timeline.querySelector('i'),ending=el.querySelector('.ending');
  function progress(){
-  bar.style.transform='scaleX('+(video.currentTime/video.duration||0)+')';
-  el.querySelector('[data-seek]').value=Math.round(1000*(video.currentTime/video.duration||0));
+  const played = video.currentTime / video.duration || 0;
+  bar.style.transform = 'scaleX(' + played + ')';
+  timeline.style.setProperty('--played', played * 100 + '%');
+  timeline.querySelector('[data-seek]').value = Math.round(1000 * played);
   const done=video.ended;
   ending.hidden=!done;el.classList.toggle('atEnd',done)
  }
@@ -120,6 +122,7 @@ function toggle(k){
  const f=current(),store=k==='save'?data.reelSave:data.like;
  store[f.id]=!store[f.id];
  if(k==='save'&&store[f.id])setFilmSaved(f.id,true);
+ if(k==='like'&&store[f.id])creditPreviewLike(f.id);
  persist();
  if(folderKey===k&&!store[f.id]){
   feeds[mode]=collectionItems(k);feedMode='';
@@ -167,11 +170,11 @@ function libraryPanel(kind, title, symbol, description, action) {
 function profile() {
  const rank = myRank();
  fullPage('profile','Моё',`<h2>Моё</h2>
-   ${shelf('save','Буду смотреть')}
    <section class="profileActivity" aria-label="Активность">
     <button class="profileLink" data-rank>${icon('star')}<span><b>Мой уровень</b><small>${rank.name} · ${formatScore(points())} б.</small></span></button>
     <button class="profileLink" data-friends>${icon('profile')}<span><b>Друзья</b><small>${data.friendIds.length} в списке</small></span></button>
    </section>
+   ${shelf('save','Буду смотреть')}
    ${libraryPanel('downloads','Загрузки','download','Загружайте фильмы и сериалы, чтобы смотреть их без интернета','Выбрать, что загрузить')}
    ${libraryPanel('purchases','Покупки','bag','Арендуйте или покупайте эксклюзивные фильмы и сериалы','Выбрать из коллекции')}
    <section class="librarySection"><header><h4>Папки</h4><button data-folders>Все</button></header><div class="profileFolders">${folderTiles()}</div></section>
@@ -214,13 +217,23 @@ reels.onclick=e=>{
  else if(e.target.closest('[data-play]')){paused=!paused;playState()}
 };
 reels.addEventListener('input',e=>{
- if(e.target.matches('[data-seek]')){const video=reels.children[pos].querySelector('video');if(Number.isFinite(video.duration))video.currentTime=video.duration*e.target.value/1000;return}
+ if(e.target.matches('[data-seek]')){
+  const reel=e.target.closest('.reel');
+  if(reel!==reels.children[pos])return;
+  const video=reel.querySelector('video');
+  if(Number.isFinite(video.duration)&&video.duration>0){
+   const ended=video.ended;
+   video.currentTime=video.duration*Number(e.target.value)/1000;
+   if(ended&&!paused)playState();
+  }
+  return;
+ }
  if(!e.target.matches('[data-volume]'))return;
  volume=Number(e.target.value)/100;muted=volume===0;playState()
 });
 $('overlay').onclick=e=>{
  const b=e.target.closest('button');if(!b){if(e.target===$('overlay'))closeSheet();return}
- if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(['contextcard','referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
+ if(b.hasAttribute('data-close')){if(opened==='rankrules'){rankPage();return}else if(['contextcard','referencecollection','person','article','filters'].includes(opened)){openContext(contextOrigin);return}else if(opened==='rankrules')rankPage();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet()}
  else if(b.dataset.filmpage)openFilmCard(films.findIndex(f=>f.id===b.dataset.id),opened==='allfilms'||opened==='search'?b.dataset.filmpage:'profile');
  else if(b.dataset.allfilms)allFilms(b.dataset.allfilms);
  else if(b.dataset.folder)folder(b.dataset.folder);
@@ -265,5 +278,5 @@ for(const [button,dialog] of [['openBrief','brief'],['about','info']]){
  $(button).onclick=()=>{$(dialog).showModal();playState()};
  $(dialog).addEventListener('close',playState);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='rankrules')rankPage();else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}
 updateBattery();updateClock();setInterval(updateClock,30000);installVolumeDock();installOnboarding();installReferenceActions();render();if(location.hash)selectFilm(location.hash.slice(1));

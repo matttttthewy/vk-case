@@ -177,18 +177,134 @@ body{background:#0c0c0d;color:#fff}
 .status .signals .wifiIcon circle { fill:currentColor; stroke:none; }
 .status .signals .battery { margin-left:2px; }
 #appSplash > video { object-fit:contain; }
-.rankCheck { list-style:none; padding:0; margin:8px 0 20px; }
-.rankCheck li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #ffffff16; font-size:14px; }
-.rankCheck li b { flex:none; color:#ff9b73; }
-.rankCheck li.done b { color:#75d495; }
-.rankLevel small { display:block; clear:both; margin-top:4px; color:#b7a9a0; font-size:12px; }
-.pointsList { padding-left:20px; font-size:14px; }
-.pointsList li { margin-bottom:9px; }
 @media(max-width:380px) { .mast .brand img { width:130px; } .mast .mastActions .about { font-size:12px; } }
 
-.viewport .hintFocus {
-  outline:2px solid #ff8b52;
-  outline-offset:2px;
+.caseIntro h1, #solution .intro h1 {
+  font-size: clamp(52px, 8vw, 112px);
+  line-height: 1;
+  letter-spacing: -.065em;
+  margin: 22px 0 14px;
 }
-.viewport .timeline:has([data-seek].hintFocus) { box-shadow:0 0 0 2px #ff8b52; }
-.viewport .hintFocus:focus-visible { outline-offset:4px; }
+.casePrototype, #solution .intro > .eyebrow {
+  color: #cfc5bf;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  margin: 0 0 18px;
+}
+.caseLead { margin-top: 16px; }
+#brief li { margin-bottom: 9px; color: #dbd7da; }
+#brief :is(ol, ul) { padding-inline-start: 23px; }
+
+.launcherIcon {
+  width: clamp(38px, 4.6vw, 53px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 23%;
+  color: var(--icon-color);
+  background: linear-gradient(150deg, #333541, #16171e 75%);
+  box-shadow: inset 0 0 0 1px #ffffff24, 0 2px 5px #0004;
+}
+.launcherIcon svg { width: 65%; height: 65%; stroke-width: 1.8; }
+.iosDock .launcherIcon { width: 18%; }
+#launchApp img { object-fit: cover; }
+
+:root { --guide-color: #ff985c; --guide-radius: 13px; }
+.viewport .hintFocus, #toggleHints.hintFocus {
+  outline: none;
+  border-radius: var(--guide-radius);
+  box-shadow: 0 0 0 2px var(--guide-color);
+}
+.viewport #launchApp.hintFocus { box-shadow: none; }
+.viewport #launchApp.hintFocus img {
+  box-shadow: 0 0 0 3px #19121e, 0 0 0 5px var(--guide-color);
+}
+.viewport .talkSheet .row small.hintFocus {
+  width: fit-content;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--guide-color);
+  padding-bottom: 2px;
+}
+.viewport .hintFocus:focus-visible, #toggleHints.hintFocus:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.viewport .timeline [data-seek].hintFocus { box-shadow: none; }
+.viewport .timeline:has([data-seek].hintFocus) {
+  box-shadow: 0 0 0 4px #161216, 0 0 0 6px var(--guide-color);
+}
+.reel .timeline {
+  z-index: 2;
+  border-radius: 8px;
+}
+.reel .timeline input {
+  inset: -13px 0;
+  height: 30px;
+  opacity: 0;
+  z-index: 1;
+}
+.reel .timeline i { border-radius: inherit; pointer-events: none; }
+.reel .timeline::after {
+  content: '';
+  position: absolute;
+  left: var(--played, 0%);
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff3e8;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.reel .timeline:is(:hover, :focus-within, :has([data-seek].hintFocus))::after,
+.reel:has(.reelplay.hasPlay) .timeline::after { opacity: 1; }
+.reel .timeline:has(input:focus-visible),
+.reel:has(.reelplay.hasPlay) .timeline { background: #fff7; }
+.reel .timeline:has(input:focus-visible) i,
+.reel:has(.reelplay.hasPlay) .timeline i { background: #ff8649; }
+#commentForm input { min-height: 40px; border-radius: var(--guide-radius); }
+#commentForm input.hintFocus { box-shadow: inset 0 0 0 2px var(--guide-color); }
+
+.profilePage h2 { padding-top: 15px; margin-bottom: 18px; }
+.profilePage .profileActivity { margin-bottom: 24px; }
+.rankHero {
+  padding: 20px 17px;
+  border: 1px solid #66402d;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 0 0, #512f21, transparent 73%), #1c1817;
+}
+.rankHero .rankKicker { color: #edb399; font-size: 12px; letter-spacing: .03em; }
+.rankHero h2 { margin: 6px 0 14px; font-size: clamp(23px, 4vw, 32px); line-height: 1.07; }
+.rankScore { display: flex; align-items: baseline; gap: 6px; color: #f1bc9f; margin: 0 0 20px; }
+.rankScore strong { color: #fff5ef; font: 58px/.92 Georgia, serif; letter-spacing: -.07em; }
+.rankScore span { font-size: 14px; }
+.rankProgressHeading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12px; color: #c8b7ae; margin-bottom: 7px; }
+.rankProgressHeading b { color: #fff5ef; text-align: right; }
+.rankHero progress { display: block; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: #44342d; color: #ff8e52; }
+.rankHero progress::-webkit-progress-bar { background: #44342d; }
+.rankHero progress::-webkit-progress-value { background: linear-gradient(90deg, #ff651e, #ffc087); border-radius: 999px; }
+.rankHero progress::-moz-progress-bar { background: linear-gradient(90deg, #ff651e, #ffc087); border-radius: 999px; }
+.rankHero > p { margin: 9px 0 0; color: #ddc9be; }
+.rankHero > p b { color: #fff5ef; }
+.pointsButton { margin: 13px 0 0; }
+.pointsStage { padding: 13px 0 4px; }
+.pointsStage .pointsList { color: #d8d2ce; line-height: 1.5; }
+.pointsStage h4 { margin-top: 5px; }
+.levelList { list-style: none; margin: 0; padding: 0; }
+.levelList .levelRow { padding: 11px 0; }
+.levelList .levelRow span { display: block; width: fit-content; margin-top: 4px; color: #ffad80; font-size: 11px; }
+.levelList .serviceLevel span { color: #b7afab; }
+.levelList .levelRow[aria-current="step"] strong { color: #ffac7c; }
+
+@media (max-width: 760px) {
+  .caseIntro h1 { font-size: clamp(42px, 11vw, 68px); }
+  #solution .intro > h1 { display: block; order: -6; font-size: clamp(35px, 10vw, 56px); margin: 4px 0 0; }
+  #solution .intro > .eyebrow { display: block; order: -5; margin: 0; }
+  #solution .intro > .eyebrow i { display: none; }
+  #exploreHint { order: -2; }
+  #solution .stage { order: -1; }
+  .launcherIcon { width: min(12vw, 50px); }
+}

@@ -7,48 +7,76 @@ const hintProgress = new Map();
 let launchVideo;
 let highlightedTarget;
 const hintSteps = {
-  launcher: [['Открой Кинопоиск', 'Нажми на иконку приложения.', '#launchApp', 'Открыть Кинопоиск']],
+  launcher: [['Открой Кинопоиск', 'Нажми на иконку приложения или на кнопку ниже.', '#launchApp', 'Открыть Кинопоиск']],
   home: [
-    ['Главное', 'Здесь всё привычно: витрина, подборки и возможность продолжить просмотр недавних фильмов. Новый сценарий начинается во вкладке «Что смотреть».', '#homeNav'],
-    ['Загляни в «Что смотреть»', 'Выбери фильм по короткому трейлеру, поделись впечатлением и открой карточку, чтобы узнать больше.', '#feedNav', 'Открыть «Что смотреть»']
+    ['Главное', 'Здесь всё привычно: витрина, подборки и возможность продолжить просмотр недавних фильмов.', '#homeNav'],
+    ['Загляни в «Что смотреть»', 'Новый сценарий начинается здесь. Выбирай кино по коротким трейлерам, делись впечатлениями и открывай карточки фильмов.', '#feedNav', 'Открыть «Что смотреть»']
   ],
   feed: [
-    ['Что смотреть', 'В «Для вас» собраны рекомендации. Свайпай, чтобы посмотреть следующий ролик.', '#tabs [data-mode="Для вас"]', 'Открыть «Для вас»'],
-    ['Что смотрят друзья', 'Возле трейлера видно, кто из друзей посмотрел фильм, поставил оценку или оставил комментарий.', '#tabs [data-mode="Друзья"]', 'Открыть «Друзья»'],
-    ['Что сейчас популярно', 'Здесь отдельная подборка популярных фильмов. Попробуй пролистать несколько трейлеров.', '#tabs [data-mode="Популярное"]', 'Открыть «Популярное»'],
-    ['Звук под твоим контролем', 'Ролик начинается со звуком. Нажми на динамик, чтобы выключить его. Громкость меняется ползунком.', '@ [data-sound]'],
-    ['Перемотка и повтор', 'Перематывай ползунком. В конце можно посмотреть ролик ещё раз или перейти на карточку фильма.', '@ [data-seek]'],
-    ['Обсуди трейлер', 'В комментариях можно поделиться впечатлением, ответить зрителю или обсудить любимый кадр с друзьями.', '@ [data-act="comments"]'],
-    ['Карточка фильма', 'Нажми на название. В знакомой карточке Кинопоиска можно сохранить фильм, почитать о нём и посмотреть, кто в нём играет.', '@ .film [data-detail]'],
-    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Закладка в карточке сохраняет только фильм.', '@ [data-act="save"]']
+    ['Для вас', 'Это лента коротких трейлеров с рекомендациями по вкусу. Свайпни вверх, чтобы увидеть следующий ролик.', '#tabs [data-mode="Для вас"]'],
+    ['Звук под твоим контролем', 'Ролик начинается со звуком. Динамик выключает звук, а ползунок меняет громкость.', '@ [data-sound]'],
+    ['Перемотка и повтор', 'Ползунок работает и на паузе. В конце ролик можно повторить или открыть карточку фильма.', '@ [data-seek]'],
+    ['Обсуди трейлер', 'Поделись впечатлением о фильме или обсуди любимый кадр с друзьями и другими зрителями.', '@ [data-act="comments"]', 'Открыть комментарии'],
+    ['Узнай о сюжете', 'Нажми «Ещё», чтобы развернуть описание. Продолжить выбор можно прямо в ленте.', '@ [data-desc]'],
+    ['Карточка фильма', 'Нажми на название. В карточке можно почитать о фильме, посмотреть, кто в нём играет, и добавить его в «Буду смотреть».', '@ .film [data-detail]', 'Открыть карточку'],
+    ['Сохрани на вечер', 'Закладка под роликом сохраняет превью и добавляет фильм в «Буду смотреть». Закладка в карточке сохраняет только фильм.', '@ [data-act="save"]'],
+    ['Что смотрят друзья', 'В этой ленте видно, кто из друзей посмотрел фильм, поставил оценку или оставил комментарий.', '#tabs [data-mode="Друзья"]', 'Открыть «Друзья»'],
+    ['Что сейчас популярно', 'Здесь отдельная подборка популярных фильмов.', '#tabs [data-mode="Популярное"]', 'Открыть «Популярное»'],
+    ['Открой «Моё»', 'Там можно найти отложенные фильмы, сохранённые превью и свой уровень.', '#profileNav', 'Открыть «Моё»']
   ],
   filmcard: [
     ['Сохранить только фильм', 'Закладка в карточке добавляет фильм в «Буду смотреть». Превью можно сохранить в ленте.', '.filmCard [data-card-save]'],
-    ['Вернуться к ролику', 'Кнопка «Назад» вернёт туда, откуда открылась карточка.', '.filmCard [data-close]']
+    ['Вернуться к ролику', 'Кнопка «Назад» вернёт туда, откуда открылась карточка.', '.filmCard [data-close]', 'Вернуться']
   ],
   comments: [
-    ['Обсуждение под трейлером', 'Напиши комментарий или ответь на реплику.', '#commentForm'],
-    ['Статус участника', 'Под именем виден уровень кинолюбителя. Он растёт, когда зритель открывает фильмы и делится впечатлениями.', '.discussionList .row small'],
-    ['Твой прогресс', 'Уровень и достижения можно посмотреть в «Моём».', '#profileNav', 'Открыть «Моё»']
+    ['Обсуждение под трейлером', 'Здесь можно написать комментарий или ответить другому зрителю.', '#commentForm input'],
+    ['Статус участника', 'Уровень кинолюбителя растёт вместе с его вовлечённостью. В онлайн-кинотеатре её показывают просмотры, оценки, сохранения и участие в обсуждениях.', '.discussionList .row small'],
+    ['Вернись к трейлеру', 'После обсуждения можно вернуться к ролику и открыть карточку фильма.', '.talkSheet [data-close]', 'К трейлеру']
   ],
-  tickets: [['Билеты в кино', 'Здесь афиша, премьеры и новости. Новые сценарии можно попробовать во вкладках «Что смотреть» и «Моё».', '#ticketsNav']],
-  search: [['Поиск', 'Поиск остался прежним: здесь можно найти фильм или актёра. Новый сценарий начинается в «Что смотреть».', '#searchNav']],
+  tickets: [
+    ['Билеты в кино', 'Этот раздел сохраняет привычную афишу, график премьер, трейлеры и новости.', '#ticketsNav'],
+    ['Загляни в поиск', 'Посмотри, где по-прежнему можно найти фильм, актёра или кинотеатр.', '#searchNav', 'Открыть поиск']
+  ],
+  search: [['Поиск', 'Поиск сохраняет привычный сценарий. Здесь можно найти фильм, актёра или кинотеатр и отфильтровать результаты.', '#searchNav']],
   profile: [
-    ['Моё', 'К спискам фильмов добавились сохранённые ролики, друзья и уровни.', '#profileNav'],
-    ['Мой уровень', 'Здесь видно, какие действия уже засчитались и что осталось до следующего уровня.', '[data-rank]', 'Посмотреть уровень'],
+    ['Твой прогресс', 'В «Моём» можно посмотреть уровень и баллы. Здесь же по-прежнему есть «Буду смотреть», загрузки, покупки и папки.', '#profileNav'],
+    ['Мой уровень', 'На экране видно, сколько баллов уже есть и сколько осталось до следующего уровня.', '[data-rank]', 'Посмотреть уровень'],
     ['Сохранённые превью', 'Здесь ролики, которые ты сохранил в ленте. Отдельный список «Буду смотреть» хранит фильмы.', '[data-folder="save"]', 'Открыть папку'],
-    ['Друзья', 'В «Друзьях» можно найти знакомых в демонстрационных контактах.', '[data-friends]', 'Открыть список друзей']
+    ['Понравившиеся превью', 'В эту папку попадают ролики, которым ты поставил лайк.', '[data-folder="like"]'],
+    ['Друзья', 'В «Друзьях» можно найти знакомых в демонстрационных контактах.', '[data-friends]', 'Открыть список друзей'],
+    ['Дальше — афиша', 'Две оставшиеся вкладки помогают искать фильмы и планировать поход в кино.', '#ticketsNav', 'Открыть «Билеты»']
   ],
-  folder: [['Превью из твоей папки', 'Нажми на ролик, чтобы открыть его в отдельной ленте. Если папка пуста, сначала отметь ролик в «Что смотреть».', '.sheetBody [data-collection]', 'Открыть первое превью']],
+  folder: [
+    ['Превью из твоей папки', 'Нажми на ролик, чтобы открыть его в отдельной ленте. Если папка пуста, сначала отметь ролик в «Что смотреть».', '.sheetBody [data-collection]'],
+    ['Вернись к своим папкам', 'Кнопка «Назад» вернёт тебя в «Моё».', '.sheet [data-close]', 'В «Моё»']
+  ],
   collection: [['Лента из папки', 'Здесь можно пролистать отмеченные ролики, открыть карточку фильма или вернуться к папке.', '[data-folderback]']],
-  friends: [['Добавить друга из контактов', 'Попробуй найти знакомого по имени. Один добавленный друг засчитывается в условие уровня «Киноман».', '#findFriend']],
-  rank: [['Твой прогресс', 'Открой правила, чтобы узнать, за какие действия дают баллы.', '[data-rankrules]', 'Посмотреть правила']]
+  friends: [
+    ['Добавить друга из контактов', 'Попробуй найти знакомого по имени или нику.', '#findFriend'],
+    ['Вернись в «Моё»', 'Из списка друзей можно вернуться в личный раздел.', '.sheet [data-close]', 'В «Моё»']
+  ],
+  rank: [
+    ['Твой прогресс', 'Открой правила, чтобы узнать, какие действия помогают расти.', '[data-rankrules]', 'Как получить баллы'],
+    ['Вернись в «Моё»', 'Дальше можно проверить папки с превью.', '.sheet [data-close]', 'В «Моё»']
+  ],
+  rankrules: [
+    ['Как получить баллы', 'Выбирай то, что тебе ближе: сохраняй кино, смотри превью и участвуй в обсуждениях. Здесь же можно посмотреть все уровни.', '.pointsStage h4'],
+    ['Вернись к прогрессу', 'На предыдущем экране снова виден твой текущий уровень.', '.sheet [data-close]', 'К моему уровню']
+  ],
+  finish: [['Теперь можно самостоятельно', 'Ты прошёл обзор. Скрой подсказки и попробуй прототип в своём порядке.', '#toggleHints', 'Скрыть подсказки']]
 };
 
-function showFeedTabHint(tab) {
-  const index = mainModes.indexOf(tab);
-  if (!hintsEnabled || index < 0) return;
-  hintProgress.set('feed', index);
+const guidePages = ['home','feed','comments','filmcard','profile','folder','friends','rank','rankrules','tickets','search'];
+
+function guideComplete() {
+  return guidePages.every(page => (hintProgress.get(page) || 0) >= hintSteps[page].length);
+}
+
+function advanceHint() {
+  hintProgress.set(hintRoute, hintStep + 1);
+}
+
+function showFeedTabHint() {
   showExploreHint('feed', true);
 }
 
@@ -89,7 +117,15 @@ function positionHint(){
  let x,y,sx,sy,cx,cy;
  const hint=$('exploreHint').getBoundingClientRect();
  const sideGuide=nav&&target.id==='homeNav'&&hint.right<p.left-38;
- if(sideGuide){
+ if(target.id==='toggleHints'){
+  x=t.left+t.width/2-p.left;y=t.bottom-p.top+5;
+  sx=hint.left-p.left-10;sy=hint.top-p.top+45;cx=sx-55;cy=y+14;
+ }
+ else if(target.matches('[data-mode="Популярное"]')){
+  x=t.right-p.left+7;y=t.top+t.height/2-p.top;
+  sx=p.width+15;sy=y+68;cx=p.width+31;cy=y+6;
+ }
+ else if(sideGuide){
   // Lead from the callout toward the lower left tab without covering the posters.
   x=t.left-p.left-5;y=t.top+t.height*.53-p.top;
   sx=hint.right+8-p.left;sy=Math.min(hint.bottom-28,t.top-25)-p.top;
@@ -99,7 +135,7 @@ function positionHint(){
  else if(launcher){x=t.right-p.left+12;y=t.top-p.top+t.height/2;sx=x+10;sy=y+90;cx=x+48;cy=y+45;}
  else if(t.left-p.left>p.width*.56){x=t.left-p.left-10;y=t.top+t.height/2-p.top;sx=Math.max(24,x-100);sy=y-65;cx=x-70;cy=y+25;}
  else {x=Math.min(p.width-28,t.left+t.width*.55-p.left);y=t.top-p.top-10;sx=Math.min(p.width-20,x+80);sy=y-65;cx=x-15;cy=y-65;}
- if(y<70){y=t.bottom-p.top+10;sx=Math.min(p.width-22,x+80);sy=y+70;cx=x-20;cy=y+60;}
+ if(y<70&&target.id!=='toggleHints'&&!target.matches('[data-mode="Популярное"]')){y=t.bottom-p.top+10;sx=Math.min(p.width-22,x+80);sy=y+70;cx=x-20;cy=y+60;}
  const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
  pointer.style.cssText='inset:0;width:100%;height:100%;transform:none;';
  const svg=pointer.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${p.width} ${p.height}`);
@@ -108,6 +144,7 @@ function positionHint(){
 function showExploreHint(page, force = false) {
   if (!hintsEnabled || $('appSplash') || $('solution').hidden || (!$('tourLauncher').hidden && page !== 'launcher')) return;
   const steps = hintSteps[page];
+  if (page !== 'finish' && guideComplete() && $('tourLauncher').hidden) return showExploreHint('finish', force);
   if (!steps) { dismissExploreHint(); return; }
   if (page === hintRoute && !force && !$('exploreHint').hidden) { positionHint(); return; }
   hintRoute = page;
@@ -117,12 +154,12 @@ function showExploreHint(page, force = false) {
   const hint = $('exploreHint');
   hint.querySelector('b').textContent = title;
   hint.querySelector('p').textContent = body;
-  $('nextHint').hidden = page === 'launcher';
   $('nextHint').textContent = hintStep === steps.length - 1 ? 'Понятно' : 'Дальше';
   hint.hidden = false;
   const target = hintTarget();
   const tryHint = $('tryHint');
-  tryHint.hidden = !action || !target || target.getAttribute('aria-pressed') === 'true';
+  tryHint.hidden = !action || !target || (page !== 'finish' && target.getAttribute('aria-pressed') === 'true');
+  $('nextHint').hidden = !tryHint.hidden;
   tryHint.textContent = action || '';
   const rail = target?.closest('.profileFolders');
   if (rail) {
@@ -269,10 +306,19 @@ function installOnboarding() {
       showExploreHint(currentHintPage(), true);
     } else dismissExploreHint();
   };
+  $('solution').addEventListener('click', event => {
+    if (!hintsEnabled || $('exploreHint').hidden || ['launcher','finish'].includes(hintRoute)) return;
+    const target = hintTarget();
+    if (!hintSteps[hintRoute]?.[hintStep]?.[3] || !(target === event.target || target?.contains(event.target))) return;
+    advanceHint();
+    const route = hintRoute;
+    requestAnimationFrame(() => {
+      if (currentHintPage() === route) showExploreHint(route, true);
+    });
+  }, true);
   $('tryHint').onclick = () => hintTarget()?.click();
   $('nextHint').onclick = () => {
-    if (hintRoute === 'launcher') { openApp(); return; }
-    hintProgress.set(hintRoute, hintStep + 1);
+    advanceHint();
     showExploreHint(hintRoute, true);
   };
   window.addEventListener('resize', positionHint);
