@@ -53,7 +53,7 @@ jobs:
               staging = Path(folder)
               with ZipFile(Path(os.environ['RUNNER_TEMP']) / 'vk-case-source.zip') as archive:
                   for path, checksum in manifest.items():
-                      data = archive.read('vk-case/' + path)
+                      data = archive.read('vk-case/dist/' + path)
                       if hashlib.sha256(data).hexdigest() != checksum:
                           raise SystemExit('Unexpected media version: ' + path)
                       output = staging / path
