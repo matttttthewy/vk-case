@@ -200,6 +200,7 @@ function guidePath(target, box, phone) {
   if (target.matches('#commentForm input')) return underGuidePath(box,phone,19);
   if (target.matches('[data-desc] b')) return underGuidePath(box,phone,10);
   if (target.matches('[data-mode="Друзья"]')) return friendsGuidePath(box,phone);
+  if (target.matches('[data-folder="like"]')) return likedFolderGuidePath(box,phone);
   if (target.matches('#feedNav, #ticketsNav, #profileNav')) return bottomGuidePath(target,box,phone);
   return sideGuidePath(target,box,phone);
 }
@@ -235,6 +236,13 @@ function friendsGuidePath(box, phone) {
   const tip=box.left+box.width*.5-phone.left;
   const y=box.bottom-phone.top+6;
   return `M${from} ${y+27} Q${tip} ${y+27} ${tip} ${y}`;
+}
+
+function likedFolderGuidePath(box, phone) {
+  const x=box.right-phone.left+8;
+  const y=box.top+box.height*.7-phone.top;
+  const room=Math.max(6,Math.min(53,document.documentElement.clientWidth-phone.right-6));
+  return `M${phone.width+room} ${y+36} C${phone.width} ${y+36} ${x+32} ${y} ${x} ${y}`;
 }
 
 function closeHintPath(box, phone) {
