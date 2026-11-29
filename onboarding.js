@@ -170,7 +170,7 @@ function positionHint(){
   });
   if (!box.width||!box.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
   highlightHintTarget(target);
-  if (target.id==='closeHints'||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
+  if (['closeHints','launchApp'].includes(target.id)||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
 
   const right=target.matches('#searchNav, #profileNav, #ticketsNav, [data-desc], [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
   const direction=right?1:-1;
