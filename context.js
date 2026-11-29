@@ -2,7 +2,8 @@ const sectionNames={home:'Главное',tickets:'Билеты',search:'Пои�
 const profilePages=['profile','folder','friends','messages','rank','rankrules','allfilms','folders','downloads','purchases'];
 let contextOrigin='home', searchQuery='', searchFocused=false;
 const searchFilters={type:'Все',genre:'любые',country:'любая',year:'любой',rating:6,sort:'Рейтингу',hide:false};
-const refImage=id=>id==='lefty'?'media/lefty.webp':'media/reference/'+(id==='home'?'home-feature':id)+'.webp';
+const referenceImageNames={home:'home-feature',dedmobile:'dedmobile-poster',covenant:'covenant-poster',meg:'meg-poster',joe:'joe-poster'};
+const refImage=id=>id==='lefty'?'media/lefty.webp':'media/reference/'+(referenceImageNames[id]||id)+'.webp';
 function referencePoster(id){return `<button class="referencePoster" data-reference="${id}"><img loading="lazy" src="${refImage(id)}" alt=""><span>${referenceTitles[id]}</span></button>`;}
 function referenceShelf(key){const [title,ids]=referenceShelves[key];return `<section class="referenceShelf"><header><h4>${title}</h4><button data-refcollection="${key}">Все</button></header><div class="referenceRail">${ids.map(referencePoster).join('')}</div></section>`;}
 function peopleShelf(title,people){return `<section class="referenceShelf"><header><h4>${title}</h4><button data-people="all">Все</button></header><div class="referenceRail peopleRail">${people.map(([id,name])=>`<div class="personTile"><button data-person="${id}"><img loading="lazy" src="${refImage(id)}" alt=""><span>${name}</span></button><button class="personHeart" data-personlike="${id}" aria-label="Любимый актёр: ${name}" aria-pressed="${!!data.people?.[id]}">${data.people?.[id]?'♥':'♡'}</button></div>`).join('')}</div></section>`;}

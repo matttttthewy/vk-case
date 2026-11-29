@@ -178,7 +178,7 @@ function positionHint(){
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
   const takeoff=edge+direction*Math.max(6,Math.min(85,spare-6));
   const nearTarget=(right?box.right:box.left)-phone.left+direction*7;
-  const reach=Math.min(55,Math.max(12,phone.width*.15));
+  const reach=target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
   const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
   const y=box.top+box.height*.5-phone.top;
   const rise=target.matches('#profileNav')?-39:target.matches('#commentForm input')?28:42;
