@@ -682,7 +682,6 @@ body{background:#0c0c0d;color:#fff}
 .cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 13px; }
 .cardActions :is(.watchLink,.cardSave) { margin: 0; }
 .filmCard .castRail {
-  grid-auto-columns: minmax(0, 72%);
   overscroll-behavior-inline: contain;
   padding-bottom: 5px;
 }
@@ -713,6 +712,10 @@ body{background:#0c0c0d;color:#fff}
   height: 400%;
   max-width: none;
   object-fit: fill;
+}
+.full .filmCard.withBack > header {
+  height: auto;
+  padding-block: 5px;
 }
 .full .filmCard.withBack > header h3 { overflow-wrap: anywhere; }
 
