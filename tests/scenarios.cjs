@@ -71,15 +71,21 @@ for(const [key,[,ids]] of Object.entries(referenceShelves)){
  for(const id of ids)assert(referenceCatalog[id]?.path,id);
 }
 referenceDetail('major','home');assert.match($('overlay').innerHTML,/Павел Прилучный/);assert($('overlay').innerHTML.includes('https://www.kinopoisk.ru/series/820638/'));returnFromReference();assert.equal(opened,'home');
-assert.equal(kinopoiskCardUrl('https://kinopoisk.ru/film/447301/?x=1'),'https://www.kinopoisk.ru/film/447301/');
-assert.equal(kinopoiskCardUrl('https://kinopoisk.ru.example/film/447301/'),null);
 assert(chatFilmCatalog().some(entry=>entry.title==='Мастер и Маргарита'));
 delete data.contextSaves;
 assert.equal(referenceIsSaved('major'),false);
 toggleReferenceSave('major',$('testSaveButton'));assert.equal(referenceIsSaved('major'),true);assert.match(homeSavedPosters(),/Мажор/);
 toggleReferenceSave('major',$('testSaveButton'));assert.equal(referenceIsSaved('major'),false);assert.doesNotMatch(homeSavedPosters(),/Мажор/);
-messageFriend('misha.film');chatDraft().film=chatFilmCatalog().find(entry=>entry.title==='Мастер и Маргарита');
-messageFriend('misha.film');$('messageForm').onsubmit({preventDefault(){}});
+openChatFilmPicker('misha.film');
+assert.doesNotMatch($('overlay').innerHTML,/chatExternalPicker|Ссылка с Кинопоиска/);
+assert.equal(hintSteps.chatfilms.length,2);
+const filmSearch=$('chatFilmSearch'),filmResults=$('chatFilmResults');
+filmSearch.value='мастер и маргарита';filmSearch.oninput();
+assert.match(filmResults.innerHTML,/Мастер и Маргарита/);
+const picked=chatFilmCatalog().find(entry=>entry.title==='Мастер и Маргарита');
+filmResults.onclick({target:{closest(){return {dataset:{pickFilm:picked.key}}}}});
+assert.equal(opened,'messages');
+$('messageForm').onsubmit({preventDefault(){}});
 assert.equal(data.directMessages['misha.film'].at(-1).film.title,'Мастер и Маргарита');
 openChatFilmCard(data.directMessages['misha.film'].at(-1).film);
 assert.equal(opened,'contextcard');returnFromReference();assert.equal(opened,'messages');

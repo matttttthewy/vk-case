@@ -16,17 +16,6 @@ function chatFilmCatalog() {
   return [...featured,...catalogEntries];
 }
 
-function kinopoiskCardUrl(value) {
-  try {
-    const url=new URL(value.trim());
-    if(url.protocol!=='https:'||!['kinopoisk.ru','www.kinopoisk.ru'].includes(url.hostname)||url.port||url.username||url.password)return null;
-    const path=url.pathname.match(/^\/(film|series)\/\d+\/?$/)?.[0];
-    return path?'https://www.kinopoisk.ru'+path.replace(/\/?$/,'/'):null;
-  } catch {
-    return null;
-  }
-}
-
 function chatDraft() {
   if(!chatDrafts.has(activeChatId))chatDrafts.set(activeChatId,{text:'',film:null,photo:null,reading:null,error:''});
   return chatDrafts.get(activeChatId);
@@ -158,19 +147,10 @@ function openChatFilmPicker(id=activeChatId) {
   fullPage('chatfilms','Поделиться фильмом',`
     <label class="chatFilmSearch"><span class="srOnly">Название фильма или сериала</span>
       <input id="chatFilmSearch" type="search" placeholder="Название фильма или сериала" autocomplete="off"></label>
-    <details class="chatExternalPicker"><summary>Фильм из полного каталога</summary>
-      <p class="quiet">Найди фильм на Кинопоиске и вставь ссылку на его карточку.</p>
-      <a id="chatFullCatalog" href="https://www.kinopoisk.ru/" target="_blank" rel="noopener">Искать на Кинопоиске</a>
-      <form id="chatExternalFilm">
-        <input name="title" maxlength="100" required aria-label="Название для карточки" placeholder="Название фильма">
-        <input name="url" type="url" required aria-label="Ссылка с Кинопоиска" placeholder="Ссылка с Кинопоиска">
-        <small id="chatExternalError" role="status"></small>
-        <button type="submit">Прикрепить карточку</button>
-      </form></details>
-    <h4 class="chatPickerHeading">Каталог прототипа</h4>
+    <h4 class="chatPickerHeading">Фильмы и сериалы</h4>
     <div id="chatFilmResults"></div>`);
   $('overlay').querySelector('.sheet').classList.add('chatPicker');
-  const search=$('chatFilmSearch'),results=$('chatFilmResults'),external=$('chatExternalFilm');
+  const search=$('chatFilmSearch'),results=$('chatFilmResults');
   const attach=film=>{
     chatDraft().film=film;
     messageFriend(id);
@@ -179,25 +159,17 @@ function openChatFilmPicker(id=activeChatId) {
     const text=search.value.trim(),query=text.toLocaleLowerCase('ru').replaceAll('ё','е');
     const found=films.filter(film=>film.title.toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
     results.innerHTML=found.map(film=>'<button type="button" class="chatFilmTile" data-pick-film="'+esc(film.key)+'">'+chatFilmTile(film)+'</button>').join('')||
-      '<p class="quiet">Попробуй другое название или открой полный каталог ниже.</p>';
-    $('chatFullCatalog').href='https://www.kinopoisk.ru/index.php?kp_query='+encodeURIComponent(text);
+      '<p class="quiet">Ничего не найдено. Попробуй другое название.</p>';
   };
-  search.oninput=update;
+  search.oninput=()=>{
+    update();
+    requestAnimationFrame(positionHint);
+  };
   update();
   results.onclick=event=>{
     const key=event.target.closest('[data-pick-film]')?.dataset.pickFilm;
     const film=films.find(entry=>entry.key===key);
     if(film)attach(film);
-  };
-  external.onsubmit=event=>{
-    event.preventDefault();
-    const title=external.elements.title.value.trim();
-    const url=kinopoiskCardUrl(external.elements.url.value);
-    if(!url||!title){
-      $('chatExternalError').textContent='Укажи название и ссылку на фильм или сериал с Кинопоиска.';
-      return;
-    }
-    attach({title,url});
   };
 }
 

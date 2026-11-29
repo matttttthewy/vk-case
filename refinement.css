@@ -559,8 +559,8 @@ body{background:#0c0c0d;color:#fff}
   margin-bottom: 5px;
 }
 .chatRoom #messageForm { flex: none; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin: 0; }
-.chatRoom #chatAttachments:empty, .chatRoom #chatError:empty, #chatExternalError:empty { display: none; }
-#chatError, #chatExternalError { color: #ffb18a; font-size: 11px; }
+.chatRoom #chatAttachments:empty, .chatRoom #chatError:empty { display: none; }
+#chatError { color: #ffb18a; font-size: 11px; }
 .chatTools { display: flex; flex-wrap: wrap; gap: 5px; }
 .chatRoom .chatTools button {
   display: inline-flex;
@@ -621,15 +621,6 @@ body{background:#0c0c0d;color:#fff}
 .chatFilmSearch { display: block; margin-bottom: 10px; }
 .chatPicker .chatPickerHeading { margin: 13px 0 8px; }
 #chatFilmResults { display: grid; gap: 5px; }
-.chatExternalPicker {
-  padding: 8px;
-  background: #201b1f;
-  border-radius: 12px;
-}
-.chatExternalPicker summary { cursor: pointer; font-size: 13px; color: #ffc5a5; }
-.chatExternalPicker a { font-size: 13px; text-underline-offset: 3px; }
-.chatExternalPicker #chatExternalFilm { display: grid; gap: 6px; margin-top: 9px; }
-.chatExternalPicker input { font-size: 13px; }
 .chatLinkedCard { display: grid; gap: 10px; padding-block: 18px; }
 .chatLinkedCard > a { text-align: center; }
 @media (max-width: 380px) {
