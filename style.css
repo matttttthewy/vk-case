@@ -84,7 +84,7 @@ footer a{text-decoration:underline}
 .castRail{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:72%;gap:10px 14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
 .castRail.allCast{display:flex;flex-direction:column}.actorRow{display:flex;align-items:center;gap:10px;scroll-snap-align:start}.actorRow img{width:43px;height:61px;object-fit:cover;background:#252525;flex:none}
 .actorRow b,.actorRow small{display:block;font-size:14px;line-height:1.25}.actorRow small{color:#a7a5a4;font-size:13px;margin-top:3px}
-.cardBody .crewRows{background:#181818;padding:13px}.cardTabs{position:sticky;top:45px;background:#080808f5;z-index:2}
+.cardBody .crewRows{background:#181818;padding:13px}
 .nav{display:grid;grid-template-columns:.9fr 1.45fr .9fr .8fr .9fr;align-items:start;padding:4px 3px 0}
 .nav button,.nav .contextNav{min-width:0;height:43px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font:600 clamp(9px,1.1vw,11px)/1.1 var(--ui-font);white-space:nowrap}
 .contextNav{color:#797779}.contextNav svg{height:19px;width:19px;stroke:currentColor;stroke-width:1.9;fill:none}

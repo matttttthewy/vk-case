@@ -56,17 +56,24 @@ function installCardDetails(root, cast, castLink) {
     all.textContent=expanded?'Свернуть':'Все';
     all.ariaLabel=expanded?'Свернуть список актёров':'Все актёры';
     rail.innerHTML=(expanded?cast:cast.slice(0,6)).map(actor=>{
-      const portrait=actor.photo
-        ? `<img src="${esc(actor.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
-        : `<span class="avatar" aria-hidden="true">${esc(actor.name[0])}</span>`;
+      const packed=actorPortraits[actor.name];
+      const source=packed?packed[0]:actor.photo;
+      const tile=packed?` class="portraitTile" style="--portrait-x:-${packed[1]*100}%;--portrait-y:-${packed[2]*100}%"`:'';
+      const fallback=packed?actor.photo:actor.fallback;
+      const image=source?`<img${tile} src="${esc(source)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"${fallback?` data-fallback="${esc(fallback)}"`:''}>`:'';
+      const portrait=`<span class="actorPortrait" aria-hidden="true">${esc(actor.name[0])}${image}</span>`;
       return `<div class="actorRow">${portrait}<div><b>${esc(actor.name)}</b>${actor.role?`<small>${esc(actor.role)}</small>`:''}</div></div>`;
     }).join('')+(expanded&&castLink?`<a class="castSource" href="${castLink}" target="_blank" rel="noopener">Полный состав на Кинопоиске</a>`:'');
   }
-  rail.addEventListener('error',e=>{
-    if(e.target.tagName!=='IMG')return;
-    const image=e.target, actor=cast.find(a=>a.photo===image.getAttribute('src'));
-    if(actor?.fallback){image.src=actor.fallback;return}
-    image.hidden=true;
+  rail.addEventListener('error',event=>{
+    const image=event.target;
+    if(image.tagName!=='IMG')return;
+    const fallback=image.dataset.fallback;
+    if(fallback){
+      delete image.dataset.fallback;
+      image.classList.remove('portraitTile');
+      image.src=fallback;
+    }else image.hidden=true;
   },true);
   all.hidden=cast.length<=6&&!castLink;
   showCast(false);

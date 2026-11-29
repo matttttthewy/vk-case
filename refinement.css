@@ -133,7 +133,7 @@ body{background:#0c0c0d;color:#fff}
   scrollbar-width:none;
 }
 .sheetBody::-webkit-scrollbar { display:none; }
-.filmCard > .sheetBody { padding:0 0 22px; }
+.filmCard > .sheetBody { padding: 0 0 22px; overflow-x: hidden; }
 #solution:has(#tourLauncher:not([hidden])) .picks { visibility: hidden; }
 /* A distinct launcher treatment for the design case, with familiar phone gestures. */
 #tourLauncher {
@@ -681,7 +681,40 @@ body{background:#0c0c0d;color:#fff}
 .officialFilmCard .cardBody { padding-top: 12px; }
 .cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 13px; }
 .cardActions :is(.watchLink,.cardSave) { margin: 0; }
-.filmCard .actorRow .avatar { flex: 0 0 32px; width: 32px; height: 32px; }
+.filmCard .castRail {
+  grid-auto-columns: minmax(0, 72%);
+  overscroll-behavior-inline: contain;
+  padding-bottom: 5px;
+}
+.filmCard .actorRow { min-width: 0; }
+.filmCard .actorRow > div { min-width: 0; overflow-wrap: anywhere; }
+.filmCard .actorPortrait {
+  position: relative;
+  flex: 0 0 43px;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 61px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #252525;
+  color: #e6d9d3;
+}
+.filmCard .actorPortrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmCard .actorPortrait img.portraitTile {
+  inset: var(--portrait-y) auto auto var(--portrait-x);
+  width: 400%;
+  height: 400%;
+  max-width: none;
+  object-fit: fill;
+}
+.full .filmCard.withBack > header h3 { overflow-wrap: anywhere; }
 
 
 .sceneStrip {
