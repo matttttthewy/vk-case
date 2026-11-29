@@ -190,14 +190,36 @@ function positionHint(){
   const phone=$('phone').getBoundingClientRect(), box=target.getBoundingClientRect();
   const svg=pointer.querySelector('svg');
   svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
-  const isMiddleTab=target.matches('#feedNav, #ticketsNav, #profileNav');
-  const line=target.id==='closeHints'
-    ? closeHintPath(box,phone)
-    : target.matches('[data-mode="Друзья"]')
-      ? friendsGuidePath(box,phone)
-      : isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
-  svg.querySelector('[data-guide-line]').setAttribute('d',line);
+  svg.querySelector('[data-guide-line]').setAttribute('d',guidePath(target,box,phone));
   pointer.hidden=false;
+}
+
+function guidePath(target, box, phone) {
+  if (target.id==='closeHints') return closeHintPath(box,phone);
+  if (target.id==='homeNav') return homeGuidePath(target,box,phone);
+  if (target.matches('#commentForm input')) return underGuidePath(box,phone,19);
+  if (target.matches('[data-desc] b')) return underGuidePath(box,phone,10);
+  if (target.matches('[data-mode="Друзья"]')) return friendsGuidePath(box,phone);
+  if (target.matches('#feedNav, #ticketsNav, #profileNav')) return bottomGuidePath(target,box,phone);
+  return sideGuidePath(target,box,phone);
+}
+
+function homeGuidePath(target, box, phone) {
+  const hint=$('exploreHint').getBoundingClientRect();
+  if (hint.right>phone.left-24)return sideGuidePath(target,box,phone);
+  const start=hint.right+8-phone.left;
+  const tip=box.left-phone.left-7;
+  const y=box.top+box.height*.5-phone.top;
+  const fromY=Math.min(hint.bottom-25,box.top-20)-phone.top;
+  const bend=start+(tip-start)*.58;
+  return `M${start} ${fromY} C${bend} ${fromY} ${tip-50} ${y} ${tip} ${y}`;
+}
+
+function underGuidePath(box, phone, drop) {
+  const x=box.left+box.width*.5-phone.left;
+  const y=box.bottom-phone.top+4;
+  const room=Math.max(6,Math.min(47,document.documentElement.clientWidth-phone.right-6));
+  return `M${phone.width+room} ${y+drop} C${phone.width-24} ${y+drop} ${x} ${y+drop} ${x} ${y}`;
 }
 
 function bottomGuidePath(target, box, phone) {
@@ -223,17 +245,19 @@ function closeHintPath(box, phone) {
 }
 
 function sideGuidePath(target, box, phone) {
-  const right=target.matches('#searchNav, .talkSheet [data-close], #openChatFilms, #chatSend, [data-desc] b, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
+  const right=target.matches('#searchNav, .talkSheet [data-close], #openChatFilms, #chatSend, [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends]');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
   const takeoff=edge+direction*Math.max(6,Math.min(85,spare-6));
-  const gap=target.matches('[data-seek]')?18:7;
+  let gap=7;
+  if (target.matches('[data-seek]')) gap=18;
+  if (target.matches('.film [data-detail]')) gap=15;
   const nearTarget=(right?box.right:box.left)-phone.left+direction*gap;
-  const reach=target.matches('[data-desc] b')?phone.width:target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
+  const reach=target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
   const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
   const y=box.top+box.height*.5-phone.top;
-  const rise=target.matches('#commentForm input')?28:42;
+  const rise=42;
   const bend=(takeoff+edge)/2;
 
   // Keep the last segment level so the marker always meets the intended side.
@@ -265,6 +289,9 @@ function showExploreHint(page, force = false) {
   hint.hidden = false;
   $('toggleHints').hidden = true;
   const target = hintTarget();
+  if (target?.closest('.atEnd') && target.closest('.film')) {
+    target.closest('.reel').querySelector('[data-replay]').click();
+  }
   const tryHint = $('tryHint');
   tryHint.hidden = !action || !target || (page !== 'finish' && target.getAttribute('aria-pressed') === 'true');
   $('nextHint').hidden = page === 'finish' || !tryHint.hidden;
@@ -446,4 +473,7 @@ function installOnboarding() {
   window.addEventListener('resize', positionHint);
   $('overlay').addEventListener('scroll', onGuideScroll, true);
   reels.addEventListener('scroll', onGuideScroll, {passive:true});
+  reels.addEventListener('transitionend', event => {
+    if (event.propertyName === 'grid-template-rows' && event.target.matches('.description .extra')) positionHint();
+  });
 }

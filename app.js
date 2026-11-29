@@ -85,7 +85,9 @@ function makeReel(n){
   timeline.style.setProperty('--played', played * 100 + '%');
   if(video!==scrubbed)timeline.querySelector('[data-seek]').value = Math.round(1000 * played);
   const done=video.ended;
-  ending.hidden=!done;el.classList.toggle('atEnd',done)
+  const changed=ending.hidden===done;
+  ending.hidden=!done;el.classList.toggle('atEnd',done);
+  if(changed&&el===reels.children[pos])requestAnimationFrame(positionHint);
  }
  video.onloadedmetadata=video.ontimeupdate=progress;
  video.onended=()=>{progress();playState()};
