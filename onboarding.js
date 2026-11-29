@@ -370,7 +370,11 @@ function installOnboarding() {
     hintsEnabled = true;
     $('toggleHints').hidden = true;
     const current = currentHintPage();
-    if (!guideComplete() && hintSteps[current] && hintProgress.get(current) >= hintSteps[current].length) {
+    if (guideComplete()) {
+      hintProgress.clear();
+      hintHistory.length = 0;
+    }
+    if (hintSteps[current] && hintProgress.get(current) >= hintSteps[current].length) {
       hintProgress.set(current, hintSteps[current].length - 1);
     }
     showExploreHint(hintSteps[current] ? current : 'resume', true);

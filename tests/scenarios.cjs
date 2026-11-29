@@ -65,6 +65,7 @@ assert.match($('overlay').innerHTML,/<progress[^>]+value="23" max="30"/);
 rankRulesPage();assert.equal(opened,'rankrules');assert.match($('overlay').innerHTML,/Знаток кино/);assert.match($('overlay').innerHTML,/Куратор подборок/);assert.match($('overlay').innerHTML,/Кинокритик/);assert.equal(ranks.length,9);
 for (const page of guidePages) hintProgress.set(page,hintSteps[page].length);
 showExploreHint('search',true);assert.equal(hintRoute,'finish');assert.equal($('nextHint').hidden,true);assert.match($('exploreHint').querySelector('p').textContent,/крестик/);
+openContext('search');$('closeHints').onclick();$('toggleHints').onclick();assert.equal(hintRoute,'search');assert.equal(guideComplete(),false);
 for(const key of Object.keys(referenceShelves)){const html=referenceShelf(key);assert(html.includes('<img'));}
 openFilmCard(1,'home');returnFromFilm();assert.equal(opened,'home');openFilmCard(0,'tickets');returnFromFilm();assert.equal(opened,'tickets');
 $('backToCase').onclick();assert.equal($('solution').hidden,true);assert.equal($('caseIntro').hidden,false);
