@@ -70,8 +70,25 @@ for(const [key,[,ids]] of Object.entries(referenceShelves)){
  const html=referenceShelf(key);if(key!=='wanted')assert(html.includes('<img'));
  for(const id of ids)assert(referenceCatalog[id]?.path,id);
 }
-referenceDetail('major','home');assert.match($('overlay').innerHTML,/Павел Прилучный/);assert($('overlay').innerHTML.includes('https://www.kinopoisk.ru/series/820638/'));returnFromReference();assert.equal(opened,'home');
+referenceDetail('major','home');assert.match($('overlay').querySelector('.sheet').querySelector('.castRail').innerHTML,/Павел Прилучный/);assert($('overlay').innerHTML.includes('https://www.kinopoisk.ru/series/820638/'));returnFromReference();assert.equal(opened,'home');
+for(const [id,title] of Object.entries(referenceTitles)){
+ const facts=referenceCatalog[id];
+ assert(facts?.description?.length>=60,title);
+ assert(facts.cast?.length,title);
+ referenceDetail(id,'search');
+ const overlay=$('overlay'),html=overlay.innerHTML;
+ assert(html.includes('<h4>Описание</h4>'));
+ assert.match(html,/data-allcast/);
+ assert.match(overlay.querySelector('.sheet').querySelector('.castRail').innerHTML,/actorRow/);
+ if(!localReferenceFilm(id))assert.doesNotMatch(html,/<video|Трейлеры и тизеры/);
+ if(opened==='contextcard')returnFromReference();else returnFromFilm();
+ assert.equal(opened,'search');
+}
+const [startX,,ctrl1,,ctrl2,,tipX]=moreGuidePath({left:820,top:700,width:25,height:16},{left:786,top:80}).match(/-?[0-9.]+/g).map(Number);
+assert(startX<ctrl1&&ctrl1<=ctrl2&&ctrl2<tipX);
+assert.equal(tipX+786,815);
 assert(chatFilmCatalog().some(entry=>entry.title==='Мастер и Маргарита'));
+
 delete data.contextSaves;
 assert.equal(referenceIsSaved('major'),false);
 toggleReferenceSave('major',$('testSaveButton'));assert.equal(referenceIsSaved('major'),true);assert.match(homeSavedPosters(),/Мажор/);

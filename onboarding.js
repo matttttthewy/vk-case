@@ -5,7 +5,7 @@ let hintStep = 0;
 let stopLaunch;
 const hintProgress = new Map();
 const hintHistory = [];
-let guideScrollTimer;
+const guideScrollTimers = new WeakMap();
 let launchVideo;
 let highlightedTarget;
 const hintSteps = {
@@ -150,10 +150,15 @@ function highlightHintTarget(target) {
   highlightedTarget?.classList.add('hintFocus');
 }
 
+function setGuideArrowVisible(visible) {
+  $('guidePointer').classList.toggle('is-visible',visible);
+}
+
 function dismissExploreHint() {
   highlightHintTarget(null);
   $('exploreHint').hidden = true;
-  $('guidePointer').hidden = true;
+  setGuideArrowVisible(false);
+  $('guidePointer').querySelector('[data-guide-line]').setAttribute('d','');
 }
 
 function hintTarget() {
@@ -166,31 +171,49 @@ function hintTarget() {
 
 function guideClips(target) {
   const clips = [];
-  for (let parent=target.parentElement;parent&&parent!==$('viewport');parent=parent.parentElement) {
-    if (parent.matches('.sheetBody, .sheet, .profileFolders, .discussionList, .reels')) clips.push(parent);
+  const viewport = $('viewport');
+  for (let parent=target.parentElement;parent;parent=parent.parentElement) {
+    if (parent===viewport) { clips.push(parent); break; }
+    if (parent.matches('.sheetBody, .sheet, .profileFolders, .discussionList, .reels, .reel')) clips.push(parent);
   }
   return clips;
 }
 
-function positionHint(){
-  const pointer=$('guidePointer'), target=hintTarget();
-  const hide=() => { highlightHintTarget(null); pointer.hidden=true; };
+function positionHint() {
+  const target=hintTarget();
+  const hide=()=>{
+    highlightHintTarget(null);
+    setGuideArrowVisible(false);
+  };
   if (!hintsEnabled||$('exploreHint').hidden||!target) return hide();
+
+  const clips=guideClips(target);
+  const reelMoving=clips.includes(reels) && (reels.classList.contains('dragging') || Math.abs(reels.scrollTop-pos*reels.clientHeight)>2);
+  const sheet=target.closest('.sheet');
+  const entering=sheet?.getAnimations().some(animation=>animation.animationName==='sheetIn'&&animation.playState==='running');
+  if (reelMoving||entering||clips.some(clip=>guideScrollTimers.has(clip))) {
+    setGuideArrowVisible(false);
+    return;
+  }
+
   const targetBox=target.getBoundingClientRect();
-  const clips=target.id==='closeHints'?[]:guideClips(target);
   const clipped=clips.some(clip=>{
     const bounds=clip.getBoundingClientRect();
     return targetBox.left<bounds.left-2||targetBox.right>bounds.right+2||targetBox.top<bounds.top-2||targetBox.bottom>bounds.bottom+2;
   });
-  if (!targetBox.width||!targetBox.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
+  const hit=document.elementFromPoint(targetBox.left+targetBox.width/2,targetBox.top+targetBox.height/2);
+  if (!targetBox.width||!targetBox.height||clipped||getComputedStyle(target).visibility==='hidden'||(hit&&!target.contains(hit)&&!hit.contains(target))) return hide();
   highlightHintTarget(target.closest('[data-desc]')||target);
-  if (target.id==='launchApp'||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
+  if (target.id==='launchApp') {
+    setGuideArrowVisible(false);
+    return;
+  }
 
   const phone=$('phone').getBoundingClientRect(), box=target.getBoundingClientRect();
-  const svg=pointer.querySelector('svg');
+  const svg=$('guidePointer').querySelector('svg');
   svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
   svg.querySelector('[data-guide-line]').setAttribute('d',guidePath(target,box,phone));
-  pointer.hidden=false;
+  setGuideArrowVisible(true);
 }
 
 function guidePath(target, box, phone) {
@@ -223,9 +246,11 @@ function commentGuidePath(box, phone) {
 }
 
 function moreGuidePath(box, phone) {
-  const x=box.left+box.width*.5-phone.left;
-  const y=box.bottom-phone.top+4;
-  return `M${x+84} ${y+8} C${x+43} ${y+8} ${x} ${y+15} ${x} ${y}`;
+  const x=box.left-phone.left-5;
+  const y=box.top+box.height/2-phone.top;
+  const start=Math.max(x-66,6-phone.left);
+  const bend=(start+x)/2;
+  return `M${start} ${y+21} C${bend} ${y+21} ${bend} ${y} ${x} ${y}`;
 }
 
 function bottomGuidePath(target, box, phone) {
@@ -277,12 +302,22 @@ function sideGuidePath(target, box, phone) {
   return `M${takeoff} ${y+rise} C${bend} ${y+rise*.85} ${tip+direction*18} ${y} ${tip} ${y}`;
 }
 
-function onGuideScroll(event) {
+function trackGuideScroll(scroller) {
+  clearTimeout(guideScrollTimers.get(scroller));
+  guideScrollTimers.set(scroller,setTimeout(()=>{
+    guideScrollTimers.delete(scroller);
+    positionHint();
+  },190));
   const target=hintTarget();
-  if (!target||!(event.target instanceof Element)||!guideClips(target).includes(event.target)) return;
-  $('guidePointer').hidden=true;
-  clearTimeout(guideScrollTimer);
-  guideScrollTimer=setTimeout(()=>{guideScrollTimer=undefined;positionHint();},110);
+  if (target&&guideClips(target).includes(scroller)) setGuideArrowVisible(false);
+}
+
+function onGuideScroll(event) {
+  trackGuideScroll(event.target);
+}
+
+function afterSheetMotion(event) {
+  if (event.animationName==='sheetIn') positionHint();
 }
 
 function showExploreHint(page, force = false) {
@@ -484,7 +519,10 @@ function installOnboarding() {
     showExploreHint(hintRoute, true);
   };
   window.addEventListener('resize', positionHint);
-  $('overlay').addEventListener('scroll', onGuideScroll, true);
+  const overlay=$('overlay');
+  overlay.addEventListener('scroll',onGuideScroll,true);
+  overlay.addEventListener('animationend',afterSheetMotion);
+  overlay.addEventListener('animationcancel',afterSheetMotion);
   reels.addEventListener('scroll', onGuideScroll, {passive:true});
   reels.addEventListener('transitionend', event => {
     if (event.propertyName === 'grid-template-rows' && event.target.matches('.description .extra')) positionHint();

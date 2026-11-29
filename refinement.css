@@ -161,7 +161,20 @@ body{background:#0c0c0d;color:#fff}
 #exploreHint .hintLabel { display:block; margin-bottom:10px; text-transform:uppercase; font-weight:750; }
 #exploreHint .hintActions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 #exploreHint .hintActions:has(#tryHint:not([hidden])) #nextHint { background:#34302e; color:#eee; }
-#guidePointer { pointer-events:none; }
+#guidePointer {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .14s ease, visibility 0s linear .14s;
+}
+#guidePointer.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #guidePointer { transition: none; }
+}
 #guidePointer svg { overflow:visible; }
 #tourLauncher {
   background:radial-gradient(ellipse at 89% 12%, #ac6479 0%, transparent 40%),
@@ -392,12 +405,9 @@ body{background:#0c0c0d;color:#fff}
   padding: 6px;
   margin-inline: -6px;
 }
-.viewport .nav button.hintFocus {
-  box-shadow: none;
-}
-.viewport .nav button.hintFocus:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+.viewport :is(.nav button, [data-sound]).hintFocus {
+  border-radius: var(--guide-radius);
+  box-shadow: inset 0 0 0 2px var(--guide-color);
 }
 .viewport .nav {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -657,8 +667,9 @@ body{background:#0c0c0d;color:#fff}
   border-radius: 10px;
 }
 .officialFilmCard .cardBody { padding-top: 12px; }
-.officialCast { gap: 8px; }
-.officialCast .actorRow { min-width: 78px; }
+.cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 13px; }
+.cardActions :is(.watchLink,.cardSave) { margin: 0; }
+.filmCard .actorRow .avatar { flex: 0 0 32px; width: 32px; height: 32px; }
 
 
 .sceneStrip {

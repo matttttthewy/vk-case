@@ -128,9 +128,16 @@ function render(){
 }
 function closeSheet(){hideDock();dismissExploreHint();opened='';$('overlay').hidden=true;$('overlay').innerHTML='';$('overlay').classList.remove('full');nav();playState();requestAnimationFrame(()=>{if(!opened)showExploreHint(currentHintPage())})}
 function move(n,smooth=true){
- closeSheet();const target=(n+feeds[mode].length)%feeds[mode].length,changed=feedMode!==mode;
- if(changed||!smooth||reduced()){pos=target;paused=false;render();reels.scrollTop=target*reels.clientHeight}
- else reels.scrollTo({top:target*reels.clientHeight,behavior:'smooth'})
+ if(opened)closeSheet();
+ else {
+  hideDock();
+  requestAnimationFrame(()=>{if(!opened)showExploreHint(currentHintPage())});
+ }
+ const target=(n+feeds[mode].length)%feeds[mode].length,changed=feedMode!==mode;
+ const top=target*reels.clientHeight;
+ if(Math.abs(reels.scrollTop-top)>2)trackGuideScroll(reels);
+ if(changed||!smooth||reduced()){pos=target;paused=false;render();reels.scrollTop=top}
+ else reels.scrollTo({top,behavior:'smooth'})
 }
 function setMode(m){if(m==='Для вас')updateRecommendations();folderKey='';lastFeed=m;mode=m;move(0,false)}
 function setFilmSaved(filmId, saved) {
@@ -315,7 +322,7 @@ function finishDrag(e){
  if(!dragged)return;const d=last.y-e.clientY;
  const threshold=performance.now()-last.time<400?25:reels.clientHeight*.16;
  const target=Math.min(reels.children.length-1,Math.max(0,last.start+(Math.abs(d)>threshold?Math.sign(d):0)));
- reels.classList.remove('dragging');reels.scrollTo({top:target*reels.clientHeight,behavior:reduced()?'instant':'smooth'});setTimeout(()=>dragged=false,0)
+ reels.classList.remove('dragging');trackGuideScroll(reels);reels.scrollTo({top:target*reels.clientHeight,behavior:reduced()?'instant':'smooth'});setTimeout(()=>dragged=false,0)
 }
 window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);
 $('overlay').addEventListener('click',e=>{const b=e.target.closest('[data-unsave]');if(b){setFilmSaved(b.dataset.unsave,false);persist();render();profile()}});

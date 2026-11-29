@@ -72,28 +72,15 @@ function referenceDetail(id, origin=opened) {
  const facts=referenceCatalog[id];
  if(!facts)return;
  const original='https://www.kinopoisk.ru/'+facts.path+'/';
- const series=facts.path.startsWith('series/');
- const kinopoiskFilmPage='https://www.kinopoisk.ru/film/'+facts.path.split('/')[1]+'/';
- const detailRows=[['Год',facts.year],['Страна',facts.country],['Жанры',facts.genre],['Длительность',facts.time],['Возраст',facts.age]];
- const crew=[['Режиссёр',facts.director],['Оператор',facts.camera],['Музыка',facts.composer]];
- const rows=items=>items.filter(([,value])=>value).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('');
- const cast=(facts.cast||[]).map(name=>`<div class="actorRow"><span class="avatar" aria-hidden="true">${esc(name[0])}</span><b>${esc(name)}</b></div>`).join('');
- fullPage('contextcard',name,`<div class="officialFilmCover"><img src="${refImage(id)}" alt=""></div>
- <div class="cardBody">
-   <h2>${esc(name)}</h2>
-   <div class="cardMeta">${facts.score?'<b>'+facts.score+'</b>　':''}${[facts.year,facts.time,facts.age].filter(Boolean).map(esc).join(' · ')}
-     <br>${[facts.country,facts.genre].filter(Boolean).map(esc).join(' · ')}</div>
-   <p>${esc(facts.description)}</p>
-   <a class="watchLink" href="${original}" target="_blank" rel="noopener">Открыть на Кинопоиске</a>
-   <button class="cardSave" type="button" data-reference-save="${id}" aria-pressed="${referenceIsSaved(id)}">${icon('save')}${referenceIsSaved(id)?'В «Буду смотреть»':'Буду смотреть'}</button>
-   <h4>${series?'О сериале':'О фильме'}</h4><dl>${rows(detailRows)}</dl>
-   ${facts.score?'<h4>Рейтинг Кинопоиска</h4><div class="scorePanel"><b>'+facts.score+'</b><small>По данным Кинопоиска</small></div>':''}
-   ${cast?'<h4>Актёры</h4><div class="castRail officialCast">'+cast+'</div><a class="castSource" href="'+kinopoiskFilmPage+'cast/" target="_blank" rel="noopener">Весь состав на Кинопоиске</a>':''}
-   ${rows(crew)?'<h4>Съёмочная группа</h4><dl class="crewRows">'+rows(crew)+'</dl>':''}
-   <h4>Трейлеры и материалы</h4>
-   <a class="castSource" href="${kinopoiskFilmPage}video/" target="_blank" rel="noopener">Трейлеры на Кинопоиске</a>
- </div>`);
- $('overlay').querySelector('.sheet').classList.add('filmCard','officialFilmCard');
+ const body=filmCardBody({
+  title:name,cover:refImage(id),facts,description:facts.description,original,castLabel:facts.castLabel,
+  saveButton:`<button class="cardSave" type="button" data-reference-save="${id}" aria-pressed="${referenceIsSaved(id)}">${icon('save')}${referenceIsSaved(id)?'В «Буду смотреть»':'Буду смотреть'}</button>`
+ });
+ fullPage('contextcard',name,body);
+ const root=$('overlay').querySelector('.sheet');
+ root.classList.add('filmCard','officialFilmCard');
+ const cast=facts.cast.map(actor=>typeof actor==='string'?{name:actor}:actor);
+ installCardDetails(root,cast,facts.castLabel?'':original.replace('/series/','/film/')+'cast/');
 }
 function toggleReferenceSave(id, button) {
  const saved=!referenceIsSaved(id);

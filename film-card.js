@@ -13,43 +13,54 @@ function discussion(film) {
   return [{who: film.person, level: film.level, body: film.comment, vote: 0}, ...seeded, ...own];
 }
 
-let cardOrigin='feed';
-function openFilmCard(n,origin='feed') {
-  cardOrigin=origin;
-  const f = films[n], facts = catalog[f.id];
-  const original = 'https://www.kinopoisk.ru/' + pages[n] + '/';
-  const poster = 'media/wide/' + f.id + '.webp';
-  const crew = [['Режиссёр',facts.director],['Оператор',facts.camera],['Музыка',facts.composer]].filter(([,name])=>name);
-  const year = [facts.year, facts.time, facts.age].filter(Boolean).join(' · ');
-  const related = {wick:'ballerina', ballerina:'wick', mando:'wed', centaur:'money', drama:'disobedient', disobedient:'drama', illusion:'money', lefty:'silk', money:'wick', opp:'lefty', silk:'lefty', wed:'frank', frank:'back', mk:'wick', back:'wed'};
-  const other = films.find(other => other.id === related[f.id]);
-  const body = `<div class="widePlayer">
-    <video playsinline muted autoplay preload="metadata" poster="${poster}" src="media/wide/${f.id}.mp4" aria-label="Трейлер фильма ${f.title}"></video>
+function filmCardBody({title, titleArtwork, cover, trailer, facts, summary, description, original, saveButton,
+  castLabel='Актёры', related=''}) {
+  const series=original.includes('/series/');
+  const about=series?'О сериале':'О фильме';
+  const meta=[facts.year,facts.time,facts.age].filter(Boolean).map(esc).join(' · ');
+  const category=[facts.country,facts.genre].filter(Boolean).map(esc).join(' · ');
+  const rows=items=>items.filter(([,value])=>value).map(([label,value])=>`<dt>${label}</dt><dd>${esc(value)}</dd>`).join('');
+  const details=rows([['Год',facts.year],['Страна',facts.country],['Жанры',facts.genre],['Длительность',facts.time],['Возраст',facts.age]]);
+  const crew=rows([['Режиссёр',facts.director],['Оператор',facts.camera],['Музыка',facts.composer]]);
+  const image=`<img src="${esc(cover)}" alt="">`;
+  const hero=trailer?`<div class="widePlayer">
+    <video playsinline muted autoplay preload="metadata" poster="${esc(cover)}" src="${esc(trailer)}" aria-label="Трейлер: ${esc(title)}"></video>
     <button class="expandHit" aria-label="Поставить трейлер на паузу"><span aria-hidden="true">Ⅱ</span></button>
     <div class="wideButtons"><button data-expand title="На весь экран" aria-label="На весь экран">⛶</button>
     <div class="volumeControl cardVolume"><button class="sound" data-card-sound aria-label="Включить звук"></button><label class="slider"><span>Громкость</span><input type="range" min="0" max="100" value="0" aria-label="Громкость трейлера"></label></div></div>
-    <div class="wideLine"><i></i></div></div>
-    <div class="cardBody"><h2>${f.id==="lefty"?'<img class="leftyTitle" src="media/lefty-cast/title.webp" alt="Левша">':f.title}</h2><div class="cardMeta"><b>${facts.score}</b>　${year}<br>${facts.country} · ${facts.genre}</div>
-    <p>${f.desc}</p><a class="watchLink" href="${original}" target="_blank" rel="noopener">Открыть на Кинопоиске</a>
-    <button class="cardSave" data-card-save></button>
-    <div class="cardTabs"><button aria-pressed="true" data-section="about">${pages[n].startsWith('series/')?'О сериале':'О фильме'}</button><button aria-pressed="false" data-section="other">Смотрите также</button></div>
-    <section data-pane="about"><h4>Трейлеры и тизеры</h4><button class="trailerTile" data-expand><img src="${poster}" alt=""><b>▶ Смотреть трейлер</b></button>
-    <h4>Описание</h4><p>${f.detail || details[n]}</p>
-    <h4>Детали</h4><dl><dt>Год</dt><dd>${facts.year}</dd><dt>Страна</dt><dd>${facts.country}</dd><dt>Жанр</dt><dd>${facts.genre}</dd></dl>
-    <h4>Рейтинг Кинопоиска</h4><div class="scorePanel"><b>${facts.score}</b><small>По данным Кинопоиска · ноябрь 2026</small></div>
-    <div class="castHeader"><h4>Актёры</h4><button data-allcast aria-expanded="false" aria-label="Все актёры">Все</button></div><div class="castRail"></div>
-    <h4>Съёмочная группа</h4><dl class="crewRows">${crew.map(([role,name])=>'<dt>'+role+'</dt><dd>'+name+'</dd>').join('')}</dl></section>
-    <section data-pane="other" hidden><button class="relatedFilm"><img src="media/${other.id}.webp" alt=""><b>${other.title}</b></button></section></div>`;
-  fullPage('filmcard', f.title, body);
-  const root = $('overlay').querySelector('.sheet');
-  root.classList.add('filmCard');
-  const back = root.querySelector('[data-close]');
-  back.ariaLabel = origin==='feed'?'Назад к превью':'Назад к коллекции';
-  back.focus({preventScroll:true});
-  const cast=filmCast[f.id], rail=root.querySelector('.castRail'), all=root.querySelector('[data-allcast]');
-  function showCast(expanded){
-    rail.classList.toggle('allCast',expanded);all.ariaExpanded=String(expanded);all.textContent=expanded?'Свернуть':'Все';all.ariaLabel=expanded?'Свернуть список актёров':'Все актёры';
-    rail.innerHTML=(expanded?cast:cast.slice(0,6)).map(actor=>'<div class="actorRow">'+(actor.photo?'<img src="'+esc(actor.photo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(actor.name)+'</b><small>'+esc(actor.role||'')+'</small></div></div>').join('')+(expanded?'<a class="castSource" href="'+original.replace('/series/','/film/')+'cast/" target="_blank" rel="noopener">Полный состав на Кинопоиске</a>':'');
+    <div class="wideLine"><i></i></div></div>`:`<div class="officialFilmCover">${image}</div>`;
+  return `${hero}<div class="cardBody">
+    <h2>${titleArtwork?`<img class="leftyTitle" src="${esc(titleArtwork)}" alt="${esc(title)}">`:esc(title)}</h2>
+    <div class="cardMeta">${facts.score?`<b>${esc(facts.score)}</b>　`:''}${meta}<br>${category}</div>
+    ${summary?`<p>${esc(summary)}</p>`:''}
+    <div class="cardActions"><a class="watchLink" href="${original}" target="_blank" rel="noopener">Открыть на Кинопоиске</a>
+    ${saveButton}</div>
+    <div class="cardTabs"><button aria-pressed="true" data-section="about">${about}</button>${related?'<button aria-pressed="false" data-section="other">Смотрите также</button>':''}</div>
+    <section data-pane="about">
+    <h4>Описание</h4><p>${esc(description)}</p>
+    <div class="castHeader"><h4>${esc(castLabel)}</h4><button data-allcast aria-expanded="false" aria-label="Все актёры">Все</button></div>
+    <div class="castRail"></div>
+    ${details?`<h4>Детали</h4><dl>${details}</dl>`:''}
+    ${facts.score?`<h4>Рейтинг Кинопоиска</h4><div class="scorePanel"><b>${esc(facts.score)}</b><small>По данным Кинопоиска</small></div>`:''}
+    ${crew?`<h4>Съёмочная группа</h4><dl class="crewRows">${crew}</dl>`:''}
+    ${trailer?`<h4>Трейлеры и тизеры</h4><button class="trailerTile" data-expand>${image}<b>▶ Смотреть трейлер</b></button>`:''}
+    </section>${related?`<section data-pane="other" hidden>${related}</section>`:''}</div>`;
+}
+
+function installCardDetails(root, cast, castLink) {
+  const rail=root.querySelector('.castRail');
+  const all=root.querySelector('[data-allcast]');
+  function showCast(expanded) {
+    rail.classList.toggle('allCast',expanded);
+    all.ariaExpanded=String(expanded);
+    all.textContent=expanded?'Свернуть':'Все';
+    all.ariaLabel=expanded?'Свернуть список актёров':'Все актёры';
+    rail.innerHTML=(expanded?cast:cast.slice(0,6)).map(actor=>{
+      const portrait=actor.photo
+        ? `<img src="${esc(actor.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        : `<span class="avatar" aria-hidden="true">${esc(actor.name[0])}</span>`;
+      return `<div class="actorRow">${portrait}<div><b>${esc(actor.name)}</b>${actor.role?`<small>${esc(actor.role)}</small>`:''}</div></div>`;
+    }).join('')+(expanded&&castLink?`<a class="castSource" href="${castLink}" target="_blank" rel="noopener">Полный состав на Кинопоиске</a>`:'');
   }
   rail.addEventListener('error',e=>{
     if(e.target.tagName!=='IMG')return;
@@ -57,7 +68,36 @@ function openFilmCard(n,origin='feed') {
     if(actor?.fallback){image.src=actor.fallback;return}
     image.hidden=true;
   },true);
-  showCast(false);all.onclick=()=>showCast(all.ariaExpanded!=='true');
+  all.hidden=cast.length<=6&&!castLink;
+  showCast(false);
+  all.onclick=()=>showCast(all.ariaExpanded!=='true');
+  root.querySelectorAll('[data-section]').forEach(tab=>tab.onclick=()=>{
+    root.querySelectorAll('[data-section]').forEach(b=>b.ariaPressed=String(b===tab));
+    root.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab.dataset.section);
+  });
+}
+
+let cardOrigin='feed';
+function openFilmCard(n,origin='feed') {
+  cardOrigin=origin;
+  const f=films[n], facts=catalog[f.id];
+  const original='https://www.kinopoisk.ru/'+pages[n]+'/';
+  const cover='media/wide/'+f.id+'.webp';
+  const related={wick:'ballerina',ballerina:'wick',mando:'wed',centaur:'money',drama:'disobedient',disobedient:'drama',illusion:'money',lefty:'silk',money:'wick',opp:'lefty',silk:'lefty',wed:'frank',frank:'back',mk:'wick',back:'wed'};
+  const other=films.find(film=>film.id===related[f.id]);
+  const body=filmCardBody({
+    title:f.title,titleArtwork:f.id==='lefty'?'media/lefty-cast/title.webp':'',
+    cover,trailer:'media/wide/'+f.id+'.mp4',facts,summary:f.desc,description:f.detail||details[n],original,
+    saveButton:'<button class="cardSave" data-card-save></button>',
+    related:`<button class="relatedFilm"><img src="media/${other.id}.webp" alt=""><b>${esc(other.title)}</b></button>`
+  });
+  fullPage('filmcard', f.title, body);
+  const root=$('overlay').querySelector('.sheet');
+  root.classList.add('filmCard');
+  const back=root.querySelector('[data-close]');
+  back.ariaLabel=origin==='feed'?'Назад к превью':'Назад к коллекции';
+  back.focus({preventScroll:true});
+  installCardDetails(root,filmCast[f.id],original.replace('/series/','/film/')+'cast/');
   const video = root.querySelector('video'), box = root.querySelector('.widePlayer');
   const sound = root.querySelector('[data-card-sound]'), range = root.querySelector('input');
   function syncVolume() {
@@ -88,10 +128,12 @@ function openFilmCard(n,origin='feed') {
     box.classList.remove('cinema');
     video.controls = false;
     box.querySelector('.exitCinema')?.remove();
+    requestAnimationFrame(positionHint);
   }
   async function expand() {
     if (box.classList.contains('cinema')) return;
     box.classList.add('cinema');
+    requestAnimationFrame(positionHint);
     video.controls = true;
     if (video.ended) video.currentTime=0;
     play();
@@ -113,10 +155,6 @@ function openFilmCard(n,origin='feed') {
     setFilmSaved(f.id,saved);persist();syncSave();render();
     note(saved?'Сохранено: фильм в «Буду смотреть». Превью можно сохранить отдельно в ленте.':'Фильм убран из «Буду смотреть»');
   };
-  root.querySelectorAll('[data-section]').forEach(tab=>tab.onclick=()=>{
-    root.querySelectorAll('[data-section]').forEach(b=>b.ariaPressed=String(b===tab));
-    root.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab.dataset.section);
-  });
   root.querySelector('.relatedFilm').onclick=()=>selectFilm(other.id);
 }
 
