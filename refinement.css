@@ -412,6 +412,12 @@ body{background:#0c0c0d;color:#fff}
 #solution:has(:is(#feedNav,#ticketsNav,#profileNav).hintFocus) .stage {
   padding-bottom: 27px;
 }
+.viewport .pointsStage h4.hintFocus {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  margin-inline-start: -7px;
+}
 .viewport .profileActivity .profileLink.hintFocus,
 .viewport .profileFolder.hintFocus,
 .viewport .squareGrid .posterTile.hintFocus {
