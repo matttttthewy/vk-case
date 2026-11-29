@@ -172,26 +172,37 @@ function positionHint(){
   highlightHintTarget(target);
   if (['closeHints','launchApp'].includes(target.id)||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
 
-  const right=target.matches('#searchNav, #profileNav, #ticketsNav, [data-desc], [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
+  const svg=pointer.querySelector('svg');
+  svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
+  const isMiddleTab=target.matches('#feedNav, #ticketsNav, #profileNav');
+  const line=isMiddleTab?bottomGuidePath(target,box,phone):sideGuidePath(target,box,phone);
+  svg.querySelector('[data-guide-line]').setAttribute('d',line);
+  pointer.hidden=false;
+}
+
+function bottomGuidePath(target, box, phone) {
+  const center=box.left+box.width*.5-phone.left;
+  const tip=phone.height+3;
+  const offset=target.id==='profileNav'?23:-24;
+  return `M${center+offset} ${tip+23} Q${center} ${tip+19} ${center} ${tip}`;
+}
+
+function sideGuidePath(target, box, phone) {
+  const right=target.matches('#searchNav, [data-desc], [data-sound], [data-mode="Популярное"], [data-act], [data-card-save], [data-friends], #commentForm input');
   const direction=right?1:-1;
   const edge=right?phone.width:0;
   const spare=right?document.documentElement.clientWidth-phone.right:phone.left;
   const takeoff=edge+direction*Math.max(6,Math.min(85,spare-6));
-  const nearTarget=(right?box.right:box.left)-phone.left+direction*7;
+  const gap=target.matches('[data-seek]')?18:7;
+  const nearTarget=(right?box.right:box.left)-phone.left+direction*gap;
   const reach=target.matches('[data-card-save]')?phone.width*.6:Math.min(55,Math.max(12,phone.width*.15));
   const tip=right?Math.max(nearTarget,edge-reach):Math.min(nearTarget,edge+reach);
   const y=box.top+box.height*.5-phone.top;
-  const rise=target.matches('#profileNav')?-39:target.matches('#commentForm input')?28:42;
+  const rise=target.matches('#commentForm input')?28:42;
   const bend=(takeoff+edge)/2;
-  const approach=edge+direction*12;
-  const arrow=direction*10;
 
-  const svg=pointer.querySelector('svg');
-  svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
-  svg.querySelector('path').setAttribute('d',
-    `M${takeoff} ${y+rise} C${bend} ${y+rise*.85} ${approach} ${y} ${tip} ${y}
-     M${tip+arrow} ${y-6} L${tip} ${y} L${tip+arrow} ${y+6}`);
-  pointer.hidden=false;
+  // Keep the last segment level so the marker always meets the intended side.
+  return `M${takeoff} ${y+rise} C${bend} ${y+rise*.85} ${tip+direction*18} ${y} ${tip} ${y}`;
 }
 
 function onGuideScroll(event) {
