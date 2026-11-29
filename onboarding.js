@@ -196,8 +196,8 @@ function positionHint(){
 function guidePath(target, box, phone) {
   if (target.id==='closeHints') return closeHintPath(box,phone);
   if (target.id==='homeNav') return homeGuidePath(target,box,phone);
-  if (target.matches('#commentForm input')) return underGuidePath(box,phone,19);
-  if (target.matches('[data-desc] b')) return underGuidePath(box,phone,10);
+  if (target.matches('#commentForm input')) return commentGuidePath(box,phone);
+  if (target.matches('[data-desc] b')) return moreGuidePath(box,phone);
   if (target.matches('[data-mode="Друзья"]')) return friendsGuidePath(box,phone);
   if (target.matches('[data-folder="like"]')) return likedFolderGuidePath(box,phone);
   if (target.matches('#feedNav, #ticketsNav, #profileNav')) return bottomGuidePath(target,box,phone);
@@ -215,11 +215,17 @@ function homeGuidePath(target, box, phone) {
   return `M${start} ${fromY} C${bend} ${fromY} ${tip-50} ${y} ${tip} ${y}`;
 }
 
-function underGuidePath(box, phone, drop) {
+function commentGuidePath(box, phone) {
   const x=box.left+box.width*.5-phone.left;
   const y=box.bottom-phone.top+4;
   const room=Math.max(6,Math.min(47,document.documentElement.clientWidth-phone.right-6));
-  return `M${phone.width+room} ${y+drop} C${phone.width-24} ${y+drop} ${x} ${y+drop} ${x} ${y}`;
+  return `M${phone.width+room} ${y+19} C${phone.width-24} ${y+19} ${x} ${y+19} ${x} ${y}`;
+}
+
+function moreGuidePath(box, phone) {
+  const x=box.left+box.width*.5-phone.left;
+  const y=box.bottom-phone.top+4;
+  return `M${x+84} ${y+8} C${x+43} ${y+8} ${x} ${y+15} ${x} ${y}`;
 }
 
 function bottomGuidePath(target, box, phone) {
