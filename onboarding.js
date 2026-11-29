@@ -11,7 +11,7 @@ let highlightedTarget;
 const hintSteps = {
   launcher: [['Открой Кинопоиск', 'Нажми на иконку приложения или на кнопку ниже.', '#launchApp', 'Открыть Кинопоиск']],
   home: [
-    ['Главное', 'На Главной есть витрина, подборки и продолжение просмотра.', '#homeNav'],
+    ['Главное', 'Как и в оригинальном приложении, на Главной есть витрина, подборки и продолжение просмотра.', '#homeNav'],
     ['Задания Кинопоиска', 'Из этого задания можно открыть свой уровень и посмотреть прогресс.', '.homeScreen .taskCard'],
     ['Загляни в «Что смотреть»', 'Новый сценарий начинается здесь. Выбирай кино по коротким трейлерам, делись впечатлениями и открывай карточки фильмов.', '#feedNav', 'Открыть «Что смотреть»']
   ],
@@ -177,16 +177,17 @@ function positionHint(){
   const pointer=$('guidePointer'), target=hintTarget();
   const hide=() => { highlightHintTarget(null); pointer.hidden=true; };
   if (!hintsEnabled||$('exploreHint').hidden||!target) return hide();
-  const phone=$('phone').getBoundingClientRect(), box=target.getBoundingClientRect();
+  const targetBox=target.getBoundingClientRect();
   const clips=target.id==='closeHints'?[]:guideClips(target);
   const clipped=clips.some(clip=>{
     const bounds=clip.getBoundingClientRect();
-    return box.left<bounds.left-2||box.right>bounds.right+2||box.top<bounds.top-2||box.bottom>bounds.bottom+2;
+    return targetBox.left<bounds.left-2||targetBox.right>bounds.right+2||targetBox.top<bounds.top-2||targetBox.bottom>bounds.bottom+2;
   });
-  if (!box.width||!box.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
+  if (!targetBox.width||!targetBox.height||clipped||getComputedStyle(target).visibility==='hidden') return hide();
   highlightHintTarget(target.closest('[data-desc]')||target);
   if (target.id==='launchApp'||guideScrollTimer&&clips.length) { pointer.hidden=true; return; }
 
+  const phone=$('phone').getBoundingClientRect(), box=target.getBoundingClientRect();
   const svg=pointer.querySelector('svg');
   svg.setAttribute('viewBox',`0 0 ${phone.width} ${phone.height}`);
   const isMiddleTab=target.matches('#feedNav, #ticketsNav, #profileNav');
@@ -202,8 +203,8 @@ function positionHint(){
 function bottomGuidePath(target, box, phone) {
   const center=box.left+box.width*.5-phone.left;
   const tip=phone.height+3;
-  const offset=target.id==='profileNav'?23:-24;
-  return `M${center+offset} ${tip+23} Q${center} ${tip+19} ${center} ${tip}`;
+  const offset=target.id==='profileNav'?28:-28;
+  return `M${center+offset} ${tip+29} C${center+offset*.45} ${tip+29} ${center} ${tip+14} ${center} ${tip}`;
 }
 
 function friendsGuidePath(box, phone) {
