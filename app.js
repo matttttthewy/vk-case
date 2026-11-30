@@ -71,12 +71,14 @@ function nav() {
 }
 function makeReel(n){
  const f=films[n],el=document.createElement('article');el.className='reel';
+ // Keep a sequel number with its name and a one-letter preposition with its word.
+ const reelTitle=esc(f.title.replace(/ (\d+)$/u,'\u00a0$1').replace(/(^| )([А-ЯЁа-яё]) (?=\S)/gu,'$1$2\u00a0'));
  const social=f.friend?'<div class="friend"><span class="avatar '+(f.badge==='✓'?'watched':'')+'">'+f.initial+'<sub>'+f.badge+'</sub></span>'+f.friend+'</div>':'';
  el.innerHTML=`<video muted playsinline preload="metadata" poster="media/${f.id}.webp" src="media/${f.id}.mp4" aria-label="Трейлер: ${f.title}"></video><div class="reelshade"></div>
  <button class="reelplay" data-play aria-label="Приостановить трейлер"></button>
  <div class="volumeControl"><button class="sound" data-sound></button><label class="slider"><span>Громкость</span><input data-volume type="range" min="0" max="100" aria-label="Громкость видео" value="65"></label></div>
- <div class="actions"></div><div class="film">${social}<h2><button data-detail aria-label="Открыть карточку: ${f.title}"><span>${f.title}</span></button></h2><div class="metadata">${f.meta}</div><button class="description" data-desc aria-expanded="false">${f.desc} <span class="extra"><span>${f.detail||details[n]}</span></span><b>Ещё</b></button></div>
- <div class="ending" hidden style="--cover:url(media/${f.id}.webp)"><strong>${f.title}</strong><button class="endDetail" data-detail>О фильме</button><button data-replay><span class="replayClock" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/></svg>↻</span>Смотреть превью снова</button></div>
+ <div class="actions"></div><div class="film">${social}<h2><button data-detail aria-label="Открыть карточку: ${f.title}"><span>${reelTitle}</span></button></h2><div class="metadata">${f.meta}</div><button class="description" data-desc aria-expanded="false">${f.desc} <span class="extra"><span>${f.detail||details[n]}</span></span><b>Ещё</b></button></div>
+ <div class="ending" hidden style="--cover:url(media/${f.id}.webp)"><strong>${reelTitle}</strong><button class="endDetail" data-detail>О фильме</button><button data-replay><span class="replayClock" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/></svg>↻</span>Смотреть превью снова</button></div>
  <div class="timeline"><i></i><input type="range" data-seek min="0" max="1000" value="0" aria-label="Перемотать превью"></div>`;
  const video=el.querySelector('video'),timeline=el.querySelector('.timeline'),bar=timeline.querySelector('i'),ending=el.querySelector('.ending');
  function progress(){

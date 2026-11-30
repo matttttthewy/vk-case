@@ -30,7 +30,10 @@ h1,h2,h3,h4,b,strong,.tabs button,.appname,.primary,.sectiontitle,.friend,#cards
 .timeline:focus-within,.timeline:hover{height:4px;background:#aaa9}.timeline:focus-within i,.timeline:hover i{background:#ff6b12}
 .film h2,.film:has(.description[aria-expanded=true]) h2{font-size:clamp(23px,3vw,35px);letter-spacing:-.05em}
 .film h2 button{max-width:100%;display:inline-flex;align-items:center;gap:5px;line-height:1.07}
-.film h2 button span{min-width:0;overflow-wrap:anywhere}
+.reel .film,.reel .ending{container-type:inline-size}
+.film h2,.film:has(.description[aria-expanded=true]) h2{font-size:min(clamp(23px,3vw,35px),11.3cqi)}
+.reel .ending strong{font-size:min(34px,11.3cqi)}
+.film h2 button span,.reel .ending strong{min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
 .reel .description,.reel .description[aria-expanded=true]{background:transparent;padding:4px 0;border-radius:0;max-height:27vh}
 .reel .description .extra{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s ease,opacity .35s;margin:0}
 .reel .description .extra>span{display:block;min-height:0;overflow:hidden;margin:0}
