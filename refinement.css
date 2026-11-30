@@ -444,7 +444,7 @@ body{background:#0c0c0d;color:#fff}
   font-size: clamp(7px, 2.85cqi, 10px);
   text-align: center;
 }
-#solution:has(:is(#feedNav, #profileNav).hintFocus) .stage {
+#solution:has(#profileNav.hintFocus) .stage {
   padding-bottom: 34px;
 }
 .viewport .pointsStage h4.hintFocus {

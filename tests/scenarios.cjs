@@ -63,9 +63,34 @@ assert.match(folderTiles(),/^<button class="profileFolder" data-folder="save".*?
 rankPage();assert.match($('overlay').innerHTML,/Как получить баллы/);
 assert.match($('overlay').innerHTML,/<progress[^>]+value="23" max="30"/);
 rankRulesPage();assert.equal(opened,'rankrules');assert.match($('overlay').innerHTML,/Знаток кино/);assert.match($('overlay').innerHTML,/Куратор подборок/);assert.match($('overlay').innerHTML,/Кинокритик/);assert.equal(ranks.length,9);
+// Completing a section keeps its guide available in that section.
+closeSheet();
+hintProgress.set('feed',hintSteps.feed.length);
+showExploreHint('feed',true);
+assert.equal($('exploreHint').hidden,true);
+assert.equal($('toggleHints').hidden,false);
+$('toggleHints').onclick();
+assert.equal(hintRoute,'feed');
+assert.equal(hintStep,0);
+
+// Completing the full guide allows a fresh start on a different tab.
 for (const page of guidePages) hintProgress.set(page,hintSteps[page].length);
-showExploreHint('search',true);assert.equal(hintRoute,'finish');assert.equal($('nextHint').hidden,true);assert.match($('exploreHint').querySelector('p').textContent,/крестик/);
-openContext('search');$('closeHints').onclick();$('toggleHints').onclick();assert.equal(hintRoute,'search');assert.equal(guideComplete(),false);
+openContext('search');
+showExploreHint('search',true);
+assert.equal(hintRoute,'finish');
+assert.equal($('nextHint').hidden,false);
+assert.equal($('nextHint').textContent,'Завершить обзор');
+$('nextHint').onclick();
+assert.equal(hintsEnabled,false);
+assert.equal($('toggleHints').hidden,false);
+openContext('tickets');
+showExploreHint('tickets',true);
+assert.equal($('exploreHint').hidden,true);
+assert.equal($('toggleHints').hidden,false);
+$('toggleHints').onclick();
+assert.equal(hintRoute,'tickets');
+assert.equal(hintStep,0);
+assert.equal(guideComplete(),false);
 for(const [key,[,ids]] of Object.entries(referenceShelves)){
  const html=referenceShelf(key);if(key!=='wanted')assert(html.includes('<img'));
  for(const id of ids)assert(referenceCatalog[id]?.path,id);

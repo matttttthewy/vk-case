@@ -83,7 +83,7 @@ const hintSteps = {
     ['Вернись к прогрессу', 'На предыдущем экране снова виден твой текущий уровень.', '.sheet [data-close]', 'К моему уровню']
   ],
   resume: [['Вернись к обзору', 'Подсказки помогут пройти основные сценарии прототипа.', '#feedNav', 'Открыть «Что смотреть»']],
-  finish: [['Теперь можно самостоятельно', 'Нажми на крестик в углу этой подсказки и попробуй прототип в своём порядке. Подсказки можно вернуть в любой момент.', '#closeHints']]
+  finish: [['Теперь можно самостоятельно', 'Попробуй прототип в своём порядке. Подсказки для открытого раздела можно вернуть кнопкой «Показать подсказки».', '#closeHints']]
 };
 
 const guidePages = ['home','feed','comments','filmcard','profile','folder','likedFolder','friends','messages','chatfilms','rank','rankrules','tickets','search'];
@@ -204,7 +204,7 @@ function positionHint() {
   const hit=document.elementFromPoint(targetBox.left+targetBox.width/2,targetBox.top+targetBox.height/2);
   if (!targetBox.width||!targetBox.height||clipped||getComputedStyle(target).visibility==='hidden'||(hit&&!target.contains(hit)&&!hit.contains(target))) return hide();
   highlightHintTarget(target.closest('[data-desc]')||target);
-  if (target.matches('#launchApp, #ticketsNav, #searchNav')) {
+  if (target.matches('#launchApp, #feedNav, #ticketsNav, #searchNav')) {
     setGuideArrowVisible(false);
     return;
   }
@@ -316,16 +316,20 @@ function showExploreHint(page, force = false) {
   if (!hintsEnabled || $('appSplash') || $('solution').hidden || (!$('tourLauncher').hidden && page !== 'launcher')) return;
   const steps = hintSteps[page];
   if (page !== 'finish' && guideComplete() && $('tourLauncher').hidden) return showExploreHint('finish', force);
-  if (!steps) { dismissExploreHint(); return; }
   if (page === hintRoute && !force && !$('exploreHint').hidden) { positionHint(); return; }
   hintRoute = page;
   hintStep = hintProgress.get(page) || 0;
-  if (!steps[hintStep]) { dismissExploreHint(); return; }
-  const [title, body, , action] = steps[hintStep];
+  const step = steps?.[hintStep];
+  if (!step) {
+    dismissExploreHint();
+    $('toggleHints').hidden = false;
+    return;
+  }
+  const [title, body, , action] = step;
   const hint = $('exploreHint');
   hint.querySelector('b').textContent = title;
   hint.querySelector('p').textContent = body;
-  $('nextHint').textContent = hintStep === steps.length - 1 ? 'Понятно' : 'Дальше';
+  $('nextHint').textContent = page === 'finish' ? 'Завершить обзор' : hintStep === steps.length - 1 ? 'Понятно' : 'Дальше';
   hint.hidden = false;
   $('toggleHints').hidden = true;
   const target = hintTarget();
@@ -334,7 +338,7 @@ function showExploreHint(page, force = false) {
   }
   const tryHint = $('tryHint');
   tryHint.hidden = !action || !target || (page !== 'finish' && target.getAttribute('aria-pressed') === 'true');
-  $('nextHint').hidden = page === 'finish' || !tryHint.hidden;
+  $('nextHint').hidden = !tryHint.hidden;
   $('prevHint').hidden = !hintHistory.length;
   tryHint.textContent = action || '';
   const rail = target?.closest('.profileFolders');
@@ -473,12 +477,13 @@ function installOnboarding() {
   };
   gesture.onpointercancel = () => { swipeStart = undefined; };
   gesture.onclick = () => { if ($('tourLauncher').hidden) returnToLauncher(); };
-  $('closeHints').onclick = () => {
+  function closeExploreHints() {
     hintsEnabled = false;
     $('toggleHints').hidden = false;
     dismissExploreHint();
     $('toggleHints').focus({preventScroll:true});
-  };
+  }
+  $('closeHints').onclick = closeExploreHints;
   $('toggleHints').onclick = () => {
     hintsEnabled = true;
     $('toggleHints').hidden = true;
@@ -488,7 +493,8 @@ function installOnboarding() {
       hintHistory.length = 0;
     }
     if (hintSteps[current] && hintProgress.get(current) >= hintSteps[current].length) {
-      hintProgress.set(current, hintSteps[current].length - 1);
+      hintProgress.delete(current);
+      hintHistory.length = 0;
     }
     showExploreHint(hintSteps[current] ? current : 'resume', true);
     $('closeHints').focus({preventScroll:true});
@@ -507,6 +513,10 @@ function installOnboarding() {
   }, true);
   $('tryHint').onclick = () => hintTarget()?.click();
   $('nextHint').onclick = () => {
+    if (hintRoute === 'finish') {
+      closeExploreHints();
+      return;
+    }
     advanceHint();
     showExploreHint(hintRoute, true);
   };
