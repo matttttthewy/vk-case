@@ -1,5 +1,7 @@
 // Hints follow the current screen. Launcher and playback work independently of them.
 let hintsEnabled = true;
+let enteredSolution = false;
+const mobileLayout = matchMedia('(max-width: 760px)');
 let hintRoute = '';
 let hintStep = 0;
 let stopLaunch;
@@ -379,6 +381,14 @@ function enterSolution() {
   prepareLaunchVideo();
   $('caseIntro').hidden = true;
   $('solution').hidden = false;
+  const startMobile = !enteredSolution && mobileLayout.matches;
+  enteredSolution = true;
+  if (startMobile) {
+    hintsEnabled = false;
+    $('toggleHints').hidden = false;
+    openApp();
+    return;
+  }
   requestAnimationFrame(() => showExploreHint(currentHintPage()));
 }
 
@@ -497,7 +507,10 @@ function installOnboarding() {
       hintHistory.length = 0;
     }
     showExploreHint(hintSteps[current] ? current : 'resume', true);
-    $('closeHints').focus({preventScroll:true});
+    if (!$('exploreHint').hidden) {
+      $('closeHints').focus({preventScroll:true});
+      if (mobileLayout.matches) $('exploreHint').scrollIntoView({block:'nearest'});
+    }
   };
   $('prevHint').onclick = previousHint;
   $('solution').addEventListener('click', event => {

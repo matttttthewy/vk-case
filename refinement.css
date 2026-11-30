@@ -763,3 +763,48 @@ body{background:#0c0c0d;color:#fff}
   .sceneStrip span { height: clamp(42px, 15vw, 63px); }
   #solution .solutionControls, #exploreHint { margin-top: 0; }
 }
+
+.mobileControlLabel { display: none; }
+
+@media (max-width: 760px) {
+  #solution {
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  #solution .intro > h1,
+  #solution .intro > .eyebrow,
+  #solution .intro > .lead,
+  #solution .sceneStrip { display: none; }
+
+  #solution .solutionControls {
+    order: 0;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 8px;
+    margin: 0;
+  }
+  #solution .solutionControls button {
+    min-height: 44px;
+    padding: 2px 0;
+    border-bottom: 0;
+    font-size: 12px;
+  }
+  .desktopControlLabel { display: none; }
+  .mobileControlLabel { display: inline; }
+
+  #solution .stage { order: 1; }
+  #exploreHint { order: 2; }
+  #solution .phone {
+    --available-height: calc(100svh - 115px - env(safe-area-inset-bottom));
+    width: min(355px, 100%, max(272px, calc(var(--available-height) * .465)));
+    height: clamp(450px, var(--available-height), 765px);
+  }
+
+  #solution .iosApp :is(img, .launcherIcon) {
+    width: clamp(28px, calc(var(--available-height) * .105 - 14px), 47px);
+  }
+  #solution .iosApp small { margin-top: 3px; }
+
+  #solution .tabs button { padding-inline: clamp(8px, 2.5vw, 13px); }
+}

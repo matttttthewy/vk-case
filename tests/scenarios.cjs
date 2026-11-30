@@ -154,5 +154,22 @@ assert.equal(opened,'contextcard');returnFromReference();assert.equal(opened,'me
 openFilmCard(1,'home');returnFromFilm();assert.equal(opened,'home');openFilmCard(0,'tickets');returnFromFilm();assert.equal(opened,'tickets');
 $('backToCase').onclick();assert.equal($('solution').hidden,true);assert.equal($('caseIntro').hidden,false);
 
-`,{document:doc,matchMedia:()=>({matches:true}),window:{addEventListener(){},scrollTo(){}},location:{hash:''},navigator:{},localStorage:{getItem(){},setItem(){}},performance:{t:5000,now(){return this.t}},structuredClone,URL,requestAnimationFrame(){},cancelAnimationFrame(){},setInterval(){},clearTimeout(){},setTimeout(){},assert});
+// A first visit on mobile starts the app with optional hints.
+enteredSolution=false;
+mobileLayout.matches=true;
+hintsEnabled=true;
+setLauncherVisible(true);
+enterSolution();
+assert.equal(hintsEnabled,false);
+assert.equal($('toggleHints').hidden,false);
+assert.equal(typeof stopLaunch,'function');
+stopLaunch();
+$('toggleHints').onclick();
+assert.equal(hintsEnabled,true);
+assert.equal(hintRoute,'launcher');
+$('backToCase').onclick();
+enterSolution();
+assert.equal(hintsEnabled,true);
+
+`,{document:doc,matchMedia:query=>({matches:query==='(prefers-reduced-motion: reduce)'}),window:{addEventListener(){},scrollTo(){}},location:{hash:''},navigator:{},localStorage:{getItem(){},setItem(){}},performance:{t:5000,now(){return this.t}},structuredClone,URL,requestAnimationFrame(){},cancelAnimationFrame(){},setInterval(){},clearTimeout(){},setTimeout(){},assert});
 console.log('PASS: 15 films, card round trips, comments/replies/votes, friends, saves, reward anti-duplication, landing and hint state transitions. DOM is stubbed; this does not validate browser layout.');
