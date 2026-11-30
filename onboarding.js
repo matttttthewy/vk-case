@@ -204,7 +204,7 @@ function positionHint() {
   const hit=document.elementFromPoint(targetBox.left+targetBox.width/2,targetBox.top+targetBox.height/2);
   if (!targetBox.width||!targetBox.height||clipped||getComputedStyle(target).visibility==='hidden'||(hit&&!target.contains(hit)&&!hit.contains(target))) return hide();
   highlightHintTarget(target.closest('[data-desc]')||target);
-  if (target.id==='launchApp') {
+  if (target.matches('#launchApp, #ticketsNav, #searchNav')) {
     setGuideArrowVisible(false);
     return;
   }
