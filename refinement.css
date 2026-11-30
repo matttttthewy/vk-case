@@ -159,6 +159,15 @@ body{background:#0c0c0d;color:#fff}
 #brief, #info { max-height:min(84vh, 760px); overflow-y:auto; }
 #brief form, #info form { margin:0; }
 #exploreHint .hintLabel { display:block; margin-bottom:10px; text-transform:uppercase; font-weight:750; }
+#exploreHint .launcherNote {
+  display: none;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff1a;
+  color: #bbb4b0;
+  font: 400 13px/1.5 Arial, Helvetica, sans-serif;
+}
+#solution:has(#tourLauncher:not([hidden])) #exploreHint .launcherNote { display: block; }
 #exploreHint .hintActions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 #exploreHint .hintActions:has(#tryHint:not([hidden])) #nextHint { background:#34302e; color:#eee; }
 #guidePointer {
