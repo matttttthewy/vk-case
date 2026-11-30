@@ -404,8 +404,9 @@ body{background:#0c0c0d;color:#fff}
   box-shadow: 0 0 0 2px var(--guide-color);
 }
 .viewport .film h2 button.hintFocus {
-  padding: 2px 4px;
-  margin: -2px -4px;
+  max-width: calc(100% + 14px);
+  padding: 4px 7px;
+  margin: -4px -7px;
 }
 .viewport .reel .description.hintFocus,
 .viewport .reel .description.hintFocus[aria-expanded="true"] {
