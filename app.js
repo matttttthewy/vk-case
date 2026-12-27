@@ -328,8 +328,14 @@ function finishDrag(e){
 }
 window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);
 $('overlay').addEventListener('click',e=>{const b=e.target.closest('[data-unsave]');if(b){setFilmSaved(b.dataset.unsave,false);persist();render();profile()}});
+for (const action of document.querySelectorAll('[data-case-target]')) {
+  action.onclick = () => {
+    action.closest('dialog').close();
+    $(action.dataset.caseTarget).click();
+  };
+}
 for(const [button,dialog] of [['openBrief','brief'],['about','info']]){
- $(button).onclick=()=>{$(dialog).showModal();playState()};
+ $(button).onclick=()=>{$(dialog).showModal();$(dialog).querySelector('.caseDialogBody').scrollTop=0;playState()};
  $(dialog).addEventListener('close',playState);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').open||$('brief').open)return;if($('solution').hidden||!$('tourLauncher').hidden)return;if(!$('volumeDock').hidden){hideDock();return}const cinema=document.querySelector('.widePlayer.cinema');if(cinema){cinema.querySelector('.exitCinema')?.click();return}if(opened==='contextcard')returnFromReference();else if(opened==='rankrules')rankPage();else if(opened==='rank')returnFromRank();else if(opened==='messages')friends();else if(['chatfilms','chatcard'].includes(opened))messageFriend(activeChatId);else if(opened==='filmcard')returnFromFilm();else if(profilePages.includes(opened)&&opened!=='profile')profile();else closeSheet();return}if(opened||$('info').open||auto||$('solution').hidden||!$('tourLauncher').hidden||e.target.matches('input,textarea,button'))return;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(pos+(e.key==='ArrowDown'?1:-1))}});document.addEventListener('visibilitychange',playState);window.addEventListener('resize',()=>{reels.scrollTop=pos*reels.clientHeight});window.addEventListener('hashchange',()=>selectFilm(location.hash.slice(1)));function updateClock(){$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date());}

@@ -1,4 +1,4 @@
-name: Publish VK case
+name: Publish Kinopoisk case
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: vk-case-pages
+  group: kinopoisk-case-pages
   cancel-in-progress: false
 
 jobs:
@@ -57,7 +57,7 @@ jobs:
           print(f'Imported and verified {len(manifest)} files')
           PY
             git add media
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified VK case media'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified case media'
             git push origin HEAD:main
           fi
           echo 'ready=true' >> "$GITHUB_OUTPUT"

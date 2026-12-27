@@ -1,6 +1,6 @@
-# vk-case
+# Кинопоиск / Кейс «Что смотреть»
 
-Кейс «Что смотреть» для ВКонтакте. [Открыть опубликованный прототип](https://matvei.pro/vk-case/).
+[Открыть кейс и прототип](https://matvei.pro/kinopoisk-case/).
 
 ## Продолжить работу
 
@@ -10,6 +10,6 @@
 
 ## Публикация
 
-Изменения в `main` публикует GitHub Actions. Если нужен повторный запуск, открой [Publish VK case](https://github.com/matttttthewy/vk-case/actions/workflows/import-case.yml) и выбери **Run workflow** для ветки `main`.
+Изменения в `main` публикует GitHub Actions. Если нужен повторный запуск, открой вкладку **Actions** и выбери процесс публикации, затем нажми **Run workflow** для ветки `main`.
 
 В настройках **Settings → Pages → Source** используется **GitHub Actions**. Адрес `matvei.pro` наследуется от основного сайта, поэтому поле **Custom domain** этого репозитория остаётся пустым.
