@@ -866,8 +866,8 @@ body:has(#caseIntro:not([hidden])) .mast button:hover { background: #ffffff24; }
   object-position: 37% center;
   transform: scale(1.37);
 }
-.caseFrames img:first-child { transform: translate(-55%, 3%) rotate(-12deg) scale(.84); object-position: 30% center; }
-.caseFrames img:last-child { transform: translate(55%, 3%) rotate(12deg) scale(.84); object-position: 46% center; }
+.caseFrames > img:first-child { transform: translate(-55%, 3%) rotate(-12deg) scale(.84); object-position: 30% center; }
+.caseFrames > img:last-child { transform: translate(55%, 3%) rotate(12deg) scale(.84); object-position: 46% center; }
 @media (max-width: 1000px) {
   .caseIntro { gap: 3vw; }
   .caseIntro h1 { font-size: 8.8vw; }
