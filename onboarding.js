@@ -459,7 +459,23 @@ function openApp() {
   video.play().catch(finish);
 }
 
+function installCoverHover() {
+  const frames = document.querySelector('.caseFrames');
+  const update = (hits) => {
+    for (const card of frames.children) {
+      card.classList.toggle('isUnderPointer', hits.includes(card));
+    }
+  };
+  // The posters overlap. Include the tilted posters behind the centre one.
+  frames.onpointermove = event => {
+    if (event.pointerType === 'touch') return;
+    update(document.elementsFromPoint(event.clientX, event.clientY));
+  };
+  frames.onpointerleave = frames.onpointercancel = () => update([]);
+}
+
 function installOnboarding() {
+  installCoverHover();
   setLauncherVisible(true);
   $('enterSolution').onclick = () => {
     enterSolution();

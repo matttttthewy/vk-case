@@ -888,9 +888,9 @@ body{background:#0c0c0d;color:#fff}
 .caseFrames.fallback > div:last-child { background-image: url(media/wed.webp); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .caseFrames > div {
-    transition: scale .38s cubic-bezier(.22, .75, .25, 1);
+    transition: scale .48s cubic-bezier(.25, .6, .3, 1);
   }
-  .caseFrames > div:hover {
+  .caseFrames > div.isUnderPointer {
     scale: 1.02;
   }
 }
