@@ -446,12 +446,16 @@ function openApp() {
     fallbackTimer = setTimeout(finish, 250);
     return;
   }
-  video.onplaying = () => splash.classList.add('isPlaying');
+  video.onplaying = () => {
+    splash.classList.add('isPlaying');
+    clearTimeout(fallbackTimer);
+    fallbackTimer = setTimeout(finish, (video.duration || 3) * 1000 + 1000);
+  };
   video.onended = finish;
   video.onerror = finish;
   video.currentTime = 0;
-  // Finish on the last frame. This timeout is for an interrupted media load.
-  fallbackTimer = setTimeout(finish, 15000);
+  // Skip the intro if the connection is too slow to start it.
+  fallbackTimer = setTimeout(finish, 1400);
   video.play().catch(finish);
 }
 

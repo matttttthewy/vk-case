@@ -6,9 +6,45 @@
   <meta name="theme-color" content="#0c0c0d">
   <title>Кинопоиск / Кейс «Что смотреть»</title>
   <meta name="description" content="Как помочь зрителю выбрать фильм по короткому трейлеру и совету друга. Интерактивный прототип для Кинопоиска, продуктовая гипотеза и метрики.">
+  <style>html { background: #0c0c0d; }</style>
+  <link rel="preload" as="image" href="media/case-portraits.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="media/ios/icons.webp" media="(min-width: 761px)" fetchpriority="low">
+  <link rel="preload" as="image" href="media/reference/home-feature.webp" fetchpriority="low">
   <link rel="canonical" href="https://matvei.pro/kinopoisk-case/">
   <link rel="stylesheet" href="style.css?v=20261130-14">
-  <link rel="stylesheet" href="refinement.css?v=20261130-21">
+  <link rel="stylesheet" href="refinement.css?v=22">
+  <style>
+    html.preparing body { visibility: hidden; }
+    html.preparing::before {
+      content: "Кинопоиск";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      color: #ff6500;
+      font: 700 22px system-ui, sans-serif;
+      opacity: 0;
+      animation: loading-label .15s .2s forwards;
+    }
+    @keyframes loading-label { to { opacity: 1; } }
+  </style>
+  <script>
+    (() => {
+      document.documentElement.classList.add('preparing');
+      const revealPage = () => document.documentElement.classList.remove('preparing');
+      const revealTimeout = setTimeout(revealPage, 3000);
+      const cover = new Image();
+      cover.fetchPriority = 'high';
+      cover.src = 'media/case-portraits.webp';
+      const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+      Promise.all([ready, cover.decode().catch(() => false)]).then(([, decoded]) => {
+        clearTimeout(revealTimeout);
+        const frames = document.querySelector('.caseFrames');
+        if (decoded === false) frames.classList.add('fallback');
+        revealPage();
+      });
+    })();
+  </script>
 </head>
 <body>
 <header class="mast">
@@ -23,14 +59,12 @@
   <div class="caseCopy">
     <p class="caseLabel">Кейс для Кинопоиска</p>
     <h1 id="caseTitle">Что <em>смотреть</em></h1>
-    <p class="caseLead">Как выбрать фильм на вечер, если сейчас есть всего пять минут?</p>
-    <p class="caseSummary">Я спроектировал ленту коротких трейлеров для Кинопоиска. В ней можно узнать, что смотрят друзья, обсудить фильм и сохранить его на потом.</p>
+    <p class="caseLead">Иногда одного кадра и совета друга хватает, чтобы выбрать фильм.</p>
+    <p class="caseSummary">Я спроектировал ленту коротких трейлеров с оценками друзей. Прямо в ленте можно обсудить сцену, предложить другу посмотреть фильм вместе или сохранить его на вечер.</p>
     <button id="enterSolution" class="primary">Открыть прототип</button>
   </div>
   <div class="caseFrames" aria-hidden="true">
-    <img src="media/drama.webp" alt="">
-    <div><img src="media/wide/wick.webp" alt=""></div>
-    <img src="media/wed.webp" alt="">
+    <div></div><div></div><div></div>
   </div>
 </section>
 <main id="solution" hidden><section class="intro"><h1>Что <em>смотреть</em></h1><p class="eyebrow"><i></i> Интерактивный прототип</p><p class="lead">Выбирай кино по коротким превью.<br>Листай ленту, узнавай, что понравилось друзьям, и сохраняй фильмы на вечер.</p>
@@ -105,7 +139,7 @@
       <li>С помощью ИИ собрать интерактивный прототип в дизайн-системе приложения. Показать экраны, переходы и реакции на действия пользователя, чтобы сценарий можно было передать в разработку.</li>
       <li>Опубликовать прототип и описать, как шла работа и сколько времени она заняла.</li>
     </ol>
-    <button class="caseNext" data-case-target="about">Моё решение <span aria-hidden="true">→</span></button>
+    <button class="caseNext" data-case-target="about">Моё решение</button>
   </div>
 </dialog>
 <dialog id="info" aria-labelledby="solutionTitle">
@@ -154,7 +188,7 @@
       <p>За следующие 2–2,5 часа я проверил возвраты, лайки и закладки, уточнил подсказки, доработал переписку и адаптировал экраны под телефон. Агент писал код, я сравнивал результат с референсами и решал, что изменить.</p>
       <p>Разработчику прототип показывает переходы и состояния интерфейса. Рекомендации, контакты и переписка используют демонстрационные данные. Действия сохраняются в браузере.</p>
     </details>
-    <button class="caseNext" data-case-target="enterSolution">Открыть прототип <span aria-hidden="true">→</span></button>
+    <button class="caseNext" data-case-target="enterSolution">Открыть прототип</button>
   </div>
 </dialog>
-<script src="catalog.js"></script><script src="cast.js"></script><script src="social.js?v=20261129-11"></script><script src="extra-films.js"></script><script src="actor-portraits.js?v=20261130-12"></script><script src="film-card.js?v=20261130-12"></script><script src="volume.js"></script><script src="reference-data.js?v=20261129-12"></script><script src="reference-catalog.js?v=20261130-8"></script><script src="context.js?v=20261130-8"></script><script src="levels.js?v=20261129-3"></script><script src="onboarding.js?v=20261130-19"></script><script src="chat.js?v=20261130-6"></script><script src="app.js?v=20261130-15"></script></body></html>
+<script src="catalog.js"></script><script src="cast.js"></script><script src="social.js?v=20261129-11"></script><script src="extra-films.js"></script><script src="actor-portraits.js?v=20261130-12"></script><script src="film-card.js?v=20261130-12"></script><script src="volume.js"></script><script src="reference-data.js?v=20261129-12"></script><script src="reference-catalog.js?v=20261130-8"></script><script src="context.js?v=20261130-8"></script><script src="levels.js?v=20261129-3"></script><script src="onboarding.js?v=20"></script><script src="chat.js?v=20261130-6"></script><script src="app.js?v=16"></script></body></html>
